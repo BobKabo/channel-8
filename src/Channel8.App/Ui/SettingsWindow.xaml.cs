@@ -40,12 +40,12 @@ internal sealed partial class SettingsWindow : OverlayWindow
         SetChoice(MonitorButton, "Monitor für das Vollbild", settings.FullscreenMonitor is { } monitor
             ? Monitors.All().Find(m => m.Name == monitor)?.Label ?? "Nicht angeschlossen" : "Wo das Fenster ist");
 
-        Check(settings.Hdr, HdrAuto, HdrOff);
+        _refreshing = true;
+        Check(settings.Hdr, HdrOff, HdrOn);
         Check(settings.Scale, ScaleFit, ScaleFill, ScaleOneToOne);
         Check(settings.BlackLevel, BlackAuto, BlackLimited, BlackFull);
         StartFullscreenBox.IsChecked = settings.StartFullscreen;
         StatsBox.IsChecked = _main.StatsVisible;
-        _refreshing = true;
         DelaySlider.Value = settings.AudioDelayMs;
         _refreshing = false;
         DelayText.Text = $"{settings.AudioDelayMs} ms";
@@ -81,24 +81,34 @@ internal sealed partial class SettingsWindow : OverlayWindow
 
     private void OnMonitor(object sender, RoutedEventArgs e) => Menus.Open(_main, MonitorButton, "MonitorMenu", Menus.FullscreenMonitors(_session));
 
-    private void OnHdr(object sender, RoutedEventArgs e) => _session.Change(_session.Settings with { Hdr = Chosen<HdrMode>(sender) });
+    private void OnHdr(object sender, RoutedEventArgs e) => Change(_session.Settings with { Hdr = Chosen<HdrMode>(sender), Mode = null });
 
-    private void OnScale(object sender, RoutedEventArgs e) => _session.Change(_session.Settings with { Scale = Chosen<ScaleMode>(sender) }, apply: false);
+    private void OnScale(object sender, RoutedEventArgs e) => Change(_session.Settings with { Scale = Chosen<ScaleMode>(sender) }, apply: false);
 
-    private void OnBlackLevel(object sender, RoutedEventArgs e) => _session.Change(_session.Settings with { BlackLevel = Chosen<BlackLevel>(sender) });
+    private void OnBlackLevel(object sender, RoutedEventArgs e) => Change(_session.Settings with { BlackLevel = Chosen<BlackLevel>(sender) });
 
-    private void OnDelay(object sender, RoutedPropertyChangedEventArgs<double> e)
+    private void OnDelay(object sender, RoutedPropertyChangedEventArgs<double> e) =>
+        Change(_session.Settings with { AudioDelayMs = (int)Math.Round(e.NewValue) });
+
+    private void OnStartFullscreen(object sender, RoutedEventArgs e) =>
+        Change(_session.Settings with { StartFullscreen = StartFullscreenBox.IsChecked == true }, apply: false);
+
+    private void OnStats(object sender, RoutedEventArgs e)
     {
         if (!_refreshing)
         {
-            _session.Change(_session.Settings with { AudioDelayMs = (int)Math.Round(e.NewValue) });
+            _main.ToggleStats();
         }
     }
 
-    private void OnStartFullscreen(object sender, RoutedEventArgs e) =>
-        _session.Change(_session.Settings with { StartFullscreen = StartFullscreenBox.IsChecked == true }, apply: false);
-
-    private void OnStats(object sender, RoutedEventArgs e) => _main.ToggleStats();
+    /// <summary>Beim Auffrischen melden sich die Bedienelemente auch, dann hat aber niemand etwas geändert.</summary>
+    private void Change(AppSettings settings, bool apply = true)
+    {
+        if (!_refreshing && IsInitialized)
+        {
+            _session.Change(settings, apply);
+        }
+    }
 
     private async void OnCopyReport(object sender, RoutedEventArgs e)
     {

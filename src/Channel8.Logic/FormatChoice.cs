@@ -30,19 +30,20 @@ public static class FormatChoice
     }
 
     /// <summary>
-    /// Der Wunsch, sonst das beste Format. P010 (HDR) kommt nie von selbst: Ob die Konsole gerade HDR schickt, verrät die Karte
-    /// nicht, und normales Bild sähe als HDR gelesen falsch aus. Umgekehrt rechnet die Karte HDR selbst auf SDR um.
+    /// Der Wunsch, sonst das beste Format. Ob die Konsole HDR schickt, verrät die Karte nicht, und normales Bild sähe als HDR gelesen
+    /// falsch aus. Deshalb kommt P010 nur, wenn HDR eingeschaltet ist, und dann immer. Kann die Karte kein HDR, gibt es ein normales Bild.
     /// </summary>
     /// <param name="broken">Formate, mit denen die Karte gerade nicht startet.</param>
     public static VideoMode? Pick(IReadOnlyList<VideoMode> modes, VideoMode? wanted, HdrMode hdr, IReadOnlyCollection<VideoMode>? broken = null)
     {
         // Leere Liste = Formate nicht lesbar, dann den Wunsch trotzdem versuchen
-        if (wanted is not null && (modes.Count == 0 || modes.Contains(wanted)) && !(wanted.IsHdr && hdr == HdrMode.Off))
+        if (wanted is not null && (modes.Count == 0 || modes.Contains(wanted)) && wanted.IsHdr == (hdr == HdrMode.On))
         {
             return wanted;
         }
 
-        return Sort(modes).FirstOrDefault(m => !m.IsHdr && broken?.Contains(m) != true);
+        var usable = Sort(modes).Where(m => broken?.Contains(m) != true).ToList();
+        return (hdr == HdrMode.On ? usable.Find(m => m.IsHdr) : null) ?? usable.Find(m => !m.IsHdr);
     }
 
     /// <summary>Bildtakt für OBS als Bruch, passend zum Monitor.</summary>

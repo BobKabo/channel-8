@@ -31,7 +31,7 @@ public class FormatChoiceTests
     [Fact]
     public void Automatik_nimmt_fluessig_und_unkomprimiert_nie_HDR_oder_30_Bilder()
     {
-        var pick = FormatChoice.Pick(Gc553Pro, null, HdrMode.Auto)!;
+        var pick = FormatChoice.Pick(Gc553Pro, null, HdrMode.Off)!;
         Assert.True(pick.Fps >= 59 && pick.Pixel is "NV12" or "YUY2", $"{pick}");
         Assert.Equal(1440, pick.Height);
         Assert.False(pick.IsHdr);
@@ -41,7 +41,7 @@ public class FormatChoiceTests
     public void Gescheiterte_Formate_werden_uebersprungen_bis_keins_mehr_da_ist()
     {
         var broken = new List<VideoMode>();
-        while (FormatChoice.Pick(Gc553Pro, null, HdrMode.Auto, broken) is { } next)
+        while (FormatChoice.Pick(Gc553Pro, null, HdrMode.Off, broken) is { } next)
         {
             Assert.DoesNotContain(next, broken);
             Assert.False(next.IsHdr);
@@ -54,8 +54,8 @@ public class FormatChoiceTests
     [Fact]
     public void Gewaehltes_Format_gewinnt_auch_HDR()
     {
-        Assert.Equal(M(1080, 60, "P010"), FormatChoice.Pick(Gc553Pro, M(1080, 60, "P010"), HdrMode.Auto));
-        Assert.Equal(M(1080, 120, "NV12"), FormatChoice.Pick(Gc553Pro, M(1080, 120, "NV12"), HdrMode.Auto));
+        Assert.Equal(M(1080, 60, "P010"), FormatChoice.Pick(Gc553Pro, M(1080, 60, "P010"), HdrMode.On));
+        Assert.Equal(M(1080, 120, "NV12"), FormatChoice.Pick(Gc553Pro, M(1080, 120, "NV12"), HdrMode.Off));
     }
 
     [Fact]
@@ -63,8 +63,16 @@ public class FormatChoiceTests
         => Assert.False(FormatChoice.Pick(Gc553Pro, M(1080, 60, "P010"), HdrMode.Off)!.IsHdr);
 
     [Fact]
+    public void HDR_an_nimmt_HDR_und_ohne_passendes_Format_ein_normales_Bild()
+    {
+        Assert.True(FormatChoice.Pick(Gc553Pro, null, HdrMode.On)!.IsHdr);
+        Assert.True(FormatChoice.Pick(Gc553Pro, M(1080, 120, "NV12"), HdrMode.On)!.IsHdr);
+        Assert.Equal(M(1080, 60, "NV12"), FormatChoice.Pick([M(1080, 60, "NV12")], null, HdrMode.On));
+    }
+
+    [Fact]
     public void Gewaehltes_Format_das_es_nicht_mehr_gibt_faellt_auf_Automatik_zurueck()
-        => Assert.Equal(FormatChoice.Pick(Gc553Pro, null, HdrMode.Auto), FormatChoice.Pick(Gc553Pro, M(1200, 75, "NV12"), HdrMode.Auto));
+        => Assert.Equal(FormatChoice.Pick(Gc553Pro, null, HdrMode.Off), FormatChoice.Pick(Gc553Pro, M(1200, 75, "NV12"), HdrMode.Off));
 
     [Fact]
     public void Liste_ohne_Doppelte_und_ohne_unbrauchbare_Bildraten()
@@ -74,7 +82,7 @@ public class FormatChoiceTests
         Assert.All(sorted, m => Assert.True(m.Fps >= 24));
         Assert.DoesNotContain(sorted, m => m.Fps == 59.94); // 60 gibt es auch
         Assert.Contains(sorted, m => m.IsHdr);              // von Hand wählbar
-        Assert.Equal(sorted[0], FormatChoice.Pick(Gc553Pro, null, HdrMode.Auto));
+        Assert.Equal(sorted[0], FormatChoice.Pick(Gc553Pro, null, HdrMode.Off));
     }
 
     [Fact]
@@ -85,7 +93,7 @@ public class FormatChoiceTests
     public void Ohne_Formate_gibt_es_keins()
     {
         Assert.Empty(FormatChoice.Sort([]));
-        Assert.Null(FormatChoice.Pick([], null, HdrMode.Auto));
+        Assert.Null(FormatChoice.Pick([], null, HdrMode.Off));
     }
 
     [Theory]

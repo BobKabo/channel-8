@@ -102,7 +102,7 @@ internal sealed class DemoEngine : ICaptureEngine
         var device = VideoDevices.FirstOrDefault(d => d.Id == _settings.VideoDeviceId) ?? Card;
         var running = state == EngineState.Running;
         var mode = _settings.Mode ?? Modes[_options.Hdr ? 2 : 0];
-        var hdr = running && _options.Hdr && _settings.Hdr == HdrMode.Auto;
+        var hdr = running && _options.Hdr && _settings.Hdr == HdrMode.On;
         var audio = _settings.AudioInputId is { } id ? AudioInputs.FirstOrDefault(a => a.Id == id) : CardAudio;
         Status = new(state, state is EngineState.Searching or EngineState.NoDevice ? null : device.Name, mode,
             hdr, hdr, running && audio is not null, audio?.Name)

@@ -25,7 +25,7 @@ public sealed class SettingsStoreTests : IDisposable
         var settings = new AppSettings
         {
             VideoDeviceId = @"Größe ß 漢字:\\?\usb#1", VideoDeviceName = "Größe ß 漢字", AudioInputId = "", AudioOutputId = "{0.0.0}",
-            Mode = new VideoMode(1920, 1080, 59.94, "P010"), Hdr = HdrMode.Off, BlackLevel = BlackLevel.Full, Scale = ScaleMode.Fill,
+            Mode = new VideoMode(1920, 1080, 59.94, "P010"), Hdr = HdrMode.On, BlackLevel = BlackLevel.Full, Scale = ScaleMode.Fill,
             Volume = 0, Muted = true, AudioDelayMs = 200, StartFullscreen = true, FullscreenMonitor = @"\\.\DISPLAY2",
             WindowLeft = -1900.5, WindowTop = 12, WindowWidth = 900, WindowHeight = 600, HintShown = true,
         };
@@ -123,6 +123,7 @@ public class ObsLogTests
     [Theory]
     [InlineData("DShow: Run failed, device already in use (0x8007001F): A device attached to the system is not functioning.", EngineState.Busy)]
     [InlineData("Karte: Video format match failed", EngineState.FormatFailed)]
+    [InlineData("DShow: Could not set video format (0x800700AA): The requested resource is in use.", EngineState.Busy)]
     [InlineData("DShow: Could not set video format (0x80070057): The parameter is incorrect.", EngineState.FormatFailed)]
     [InlineData("DShow: Run failed (0x80004005): Unspecified error", EngineState.Failed)]
     public void Meldungen_der_Karte_werden_erkannt(string line, EngineState expected) => Assert.Equal(expected, ObsLog.Failure(line));

@@ -16,7 +16,8 @@ public sealed record AppSettings
     /// <summary>null = automatisch.</summary>
     public VideoMode? Mode { get; init; }
 
-    public HdrMode Hdr { get; init; } = HdrMode.Auto;
+    /// <summary>Muss man selbst einschalten: Ob die Konsole HDR schickt, verrät die Karte nicht.</summary>
+    public HdrMode Hdr { get; init; } = HdrMode.Off;
     public BlackLevel BlackLevel { get; init; } = BlackLevel.Auto;
     public ScaleMode Scale { get; init; } = ScaleMode.Fit;
 

@@ -7,7 +7,7 @@ public enum EngineState
 }
 
 public enum ScaleMode { Fit, Fill, OneToOne }
-public enum HdrMode { Auto, Off }
+public enum HdrMode { Off, On }
 public enum BlackLevel { Auto, Limited, Full }
 
 /// <summary>Ein Bildgerät. <paramref name="IsCaptureCard"/> = wahrscheinlich Karte statt Webcam.</summary>

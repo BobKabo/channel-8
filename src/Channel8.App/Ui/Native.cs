@@ -15,7 +15,6 @@ internal static class Native
         WS_CLIPCHILDREN = 0x02000000, WS_MAXIMIZE = 0x01000000, WS_CAPTION = 0x00C00000, WS_THICKFRAME = 0x00040000;
     public const int WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
     public const int SW_RESTORE = 9;
-    public const uint ES_SYSTEM = 1, ES_DISPLAY = 2, ES_CONTINUOUS = 0x80000000;
 
     private const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10, SWP_FRAMECHANGED = 0x20;
 
@@ -145,7 +144,6 @@ internal static class Native
     [DllImport("user32.dll")] public static extern bool AllowSetForegroundWindow(int process);
     [DllImport("user32.dll")] private static extern int GetDpiForWindow(nint window);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
-    [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint state);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetModuleHandleW")] public static extern nint GetModuleHandle(string? name);
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
     [DllImport("dwmapi.dll")] private static extern int DwmExtendFrameIntoClientArea(nint window, ref Rect margins);

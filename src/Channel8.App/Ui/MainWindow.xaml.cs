@@ -231,6 +231,9 @@ internal sealed partial class MainWindow : Window
     {
         base.OnStateChanged(e);
         Refresh();
+
+        // Windows blendet die Leisten beim Wiederherstellen von selbst ein, auch wenn sie vorher ausgeblendet waren
+        UpdateChrome();
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -272,7 +275,6 @@ internal sealed partial class MainWindow : Window
         _stats.Stop();
         _displayChanged.Stop();
         Picture.PictureResized -= _session.Engine.Resize;
-        _ = Native.SetThreadExecutionState(Native.ES_CONTINUOUS);
         RememberPlace();
 
         // Der Kern braucht das Bildfenster noch beim Aufräumen, das kann einen Moment dauern
@@ -348,9 +350,6 @@ internal sealed partial class MainWindow : Window
 
         // Kurze Übergänge sollen die Leiste nicht aufblitzen lassen
         _visibility.SetHold(BarHold.NoPicture, !playing && status.State is not (EngineState.Searching or EngineState.Starting), Now);
-
-        // Mit dem Controller in der Hand bewegt niemand die Maus: Windows würde sonst den Bildschirm ausschalten
-        _ = Native.SetThreadExecutionState(Native.ES_CONTINUOUS | (playing ? Native.ES_SYSTEM | Native.ES_DISPLAY : 0));
 
         if (playing && !status.MaybeProtected && !_session.Settings.HintShown)
         {

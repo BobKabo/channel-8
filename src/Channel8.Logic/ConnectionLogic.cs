@@ -14,6 +14,10 @@ public sealed class ConnectionLogic
     private static readonly double[] RetryDelays = [1, 2, 5];
 
     private bool _open;
+
+    /// <summary>Nach <see cref="Restart"/> ist die Karte noch offen, zählt aber nicht mehr.</summary>
+    private bool _stale;
+
     private bool _suspended;
     private bool _deviceSeen;
     private bool _ranBefore;
@@ -33,6 +37,7 @@ public sealed class ConnectionLogic
     {
         State = EngineState.Searching;
         Detail = null;
+        _stale |= _open;
         _open = _deviceSeen = _ranBefore = _reopened = false;
         _failures = 0;
         _nextTry = now;
@@ -53,7 +58,7 @@ public sealed class ConnectionLogic
     {
         State = reason;
         Detail = detail;
-        _open = false;
+        _open = _stale = false;
         _nextTry = now + RetryDelays[Math.Min(_failures++, RetryDelays.Length - 1)];
     }
 
@@ -107,6 +112,7 @@ public sealed class ConnectionLogic
     private ConnectionAction Open(double now)
     {
         _open = true;
+        _stale = false;
         _openedAt = now;
         _reopened = _ranBefore;
 
@@ -123,8 +129,8 @@ public sealed class ConnectionLogic
     {
         State = state;
         Detail = null;
-        var wasOpen = _open;
-        _open = false;
+        var wasOpen = _open || _stale;
+        _open = _stale = false;
         return wasOpen ? ConnectionAction.Close : ConnectionAction.None;
     }
 }

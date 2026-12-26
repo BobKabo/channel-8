@@ -1,9 +1,9 @@
 using Channel8.Logic;
 
-namespace Channel8.Engine;
+namespace Channel8;
 
 /// <summary>Protokoll in %LocalAppData%\Channel8, damit man bei Problemen etwas zum Weiterschicken hat. Wirft nie, auch OBS-Threads schreiben hier.</summary>
-public static class Log
+internal static class Log
 {
     private const long MaxBytes = 1_000_000;
     private const int RecentLines = 120;
@@ -13,6 +13,7 @@ public static class Log
     private static readonly string User = Environment.UserName;
     private static readonly Queue<string> Recent = new();
     private static bool _started;
+    private static string? _lastOnce;
 
     public static string DataFolder { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Channel8");
@@ -49,6 +50,15 @@ public static class Log
             {
                 // Ohne Protokoll weiter
             }
+        }
+    }
+
+    /// <summary>Für Fehler, die sich mehrmals pro Sekunde wiederholen können: Gleiches hintereinander steht nur einmal da.</summary>
+    public static void WriteOnce(string text)
+    {
+        if (Interlocked.Exchange(ref _lastOnce, text) != text)
+        {
+            Write(text);
         }
     }
 

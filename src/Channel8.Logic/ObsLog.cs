@@ -4,7 +4,7 @@ namespace Channel8.Logic;
 public static class ObsLog
 {
     // Diese Zeilen heißen „jemand anderes hat die Karte“: Gerät hängt, keine Ressourcen mehr, Video-Hardware belegt, wird verwendet
-    private static readonly string[] BusyCodes = ["8007001F", "800705AA", "C00D3704", "80070020"];
+    private static readonly string[] BusyCodes = ["8007001F", "800705AA", "C00D3704", "80070020", "800700AA"];
 
     private static readonly string[] FormatLines =
     [
@@ -22,13 +22,10 @@ public static class ObsLog
     /// <summary>null = die Zeile bedeutet kein gescheitertes Öffnen.</summary>
     public static EngineState? Failure(string line)
     {
-        if (FormatLines.Any(line.Contains))
-        {
-            return EngineState.FormatFailed;
-        }
-
-        return !OtherLines.Any(line.Contains) ? null
+        var format = FormatLines.Any(line.Contains);
+        return !format && !OtherLines.Any(line.Contains) ? null
             : BusyCodes.Any(c => line.Contains(c, StringComparison.OrdinalIgnoreCase)) ? EngineState.Busy
+            : format ? EngineState.FormatFailed
             : EngineState.Failed;
     }
 }

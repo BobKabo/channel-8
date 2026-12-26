@@ -38,12 +38,10 @@ internal sealed partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Log.Write($"Absturz: {a.ExceptionObject}");
         TaskScheduler.UnobservedTaskException += (_, a) => Log.Write($"Fehler im Hintergrund: {a.Exception}");
 
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Channel8");
-        Log.Start(folder);
         LastInput.Watch();
 
         var demo = DemoOptions.Parse(e.Args);
-        _session = new Session(CreateEngine(demo), new SettingsStore(Path.Combine(folder, demo.Enabled ? "einstellungen-demo.json" : "einstellungen.json")));
+        _session = new Session(CreateEngine(demo), new SettingsStore(Path.Combine(Log.DataFolder, demo.Enabled ? "einstellungen-demo.json" : "einstellungen.json")));
         var window = new MainWindow(_session);
         MainWindow = window;
         ThreadPool.RegisterWaitForSingleObject(_showEvent, (_, _) => Dispatcher.BeginInvoke(window.BringToFront), null, -1, false);

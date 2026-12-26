@@ -235,6 +235,8 @@ public sealed class CaptureEngine : ICaptureEngine
         {
             Log.Write($"OBS-Kern startet nicht: {ex}");
             _startError = ex.Message;
+            Guard(() => _obs?.Dispose());
+            _obs = null;
             return;
         }
 
@@ -335,7 +337,7 @@ public sealed class CaptureEngine : ICaptureEngine
 
         if (_audio is { DevicesDirty: true } audio)
         {
-            audio.ReadDevices();
+            ReadAudioDevices(audio);
             _nextAudioTry = 0;
             if (!audio.Inputs.SequenceEqual(_audioInputs) || !audio.Outputs.SequenceEqual(_audioOutputs))
             {
@@ -348,6 +350,20 @@ public sealed class CaptureEngine : ICaptureEngine
         if (changed)
         {
             DevicesChanged?.Invoke();
+        }
+    }
+
+    private static void ReadAudioDevices(AudioPlayer audio)
+    {
+        try
+        {
+            audio.ReadDevices();
+        }
+        catch (Exception ex)
+        {
+            // Beim nächsten Durchgang nochmal
+            audio.DevicesDirty = true;
+            Log.WriteOnce($"Tongeräte nicht lesbar: {ex.Message}");
         }
     }
 

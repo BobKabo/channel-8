@@ -39,21 +39,21 @@
           <Button x:Name="FormatButton" Style="{StaticResource Choice}" Click="OnFormat" AutomationProperties.AutomationId="FormatButton" />
           <TextBlock Style="{StaticResource Label}" Text="HDR" />
           <WrapPanel>
-            <RadioButton x:Name="HdrAuto" Content="Automatisch" Tag="{x:Static logic:HdrMode.Auto}" Click="OnHdr" AutomationProperties.AutomationId="HdrAuto" />
-            <RadioButton x:Name="HdrOff" Content="Aus" Tag="{x:Static logic:HdrMode.Off}" Click="OnHdr" AutomationProperties.AutomationId="HdrOff" />
+            <RadioButton x:Name="HdrOff" Content="Aus" Tag="{x:Static logic:HdrMode.Off}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOff" />
+            <RadioButton x:Name="HdrOn" Content="An" Tag="{x:Static logic:HdrMode.On}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOn" />
           </WrapPanel>
-          <TextBlock Style="{StaticResource Small}" Text="Die Karte liefert HDR nur bis 1080p60 oder 1440p30." />
+          <TextBlock Style="{StaticResource Small}" Text="Nur einschalten, wenn die Konsole HDR ausgibt, sonst stimmen die Farben nicht. Die Karte schafft HDR bis 1080p60 oder 1440p30." />
           <TextBlock Style="{StaticResource Label}" Text="Bildgröße" />
           <WrapPanel>
-            <RadioButton x:Name="ScaleFit" Content="Einpassen" Tag="{x:Static logic:ScaleMode.Fit}" Click="OnScale" AutomationProperties.AutomationId="ScaleFit" />
-            <RadioButton x:Name="ScaleFill" Content="Füllen" Tag="{x:Static logic:ScaleMode.Fill}" Click="OnScale" AutomationProperties.AutomationId="ScaleFill" />
-            <RadioButton x:Name="ScaleOneToOne" Content="1:1" Tag="{x:Static logic:ScaleMode.OneToOne}" Click="OnScale" AutomationProperties.AutomationId="ScaleOneToOne" />
+            <RadioButton x:Name="ScaleFit" Content="Einpassen" Tag="{x:Static logic:ScaleMode.Fit}" Checked="OnScale" AutomationProperties.AutomationId="ScaleFit" />
+            <RadioButton x:Name="ScaleFill" Content="Füllen" Tag="{x:Static logic:ScaleMode.Fill}" Checked="OnScale" AutomationProperties.AutomationId="ScaleFill" />
+            <RadioButton x:Name="ScaleOneToOne" Content="1:1" Tag="{x:Static logic:ScaleMode.OneToOne}" Checked="OnScale" AutomationProperties.AutomationId="ScaleOneToOne" />
           </WrapPanel>
           <TextBlock Style="{StaticResource Label}" Text="Schwarzwert" />
           <WrapPanel>
-            <RadioButton x:Name="BlackAuto" Content="Automatisch" Tag="{x:Static logic:BlackLevel.Auto}" Click="OnBlackLevel" AutomationProperties.AutomationId="BlackAuto" />
-            <RadioButton x:Name="BlackLimited" Content="Begrenzt" Tag="{x:Static logic:BlackLevel.Limited}" Click="OnBlackLevel" AutomationProperties.AutomationId="BlackLimited" />
-            <RadioButton x:Name="BlackFull" Content="Voll" Tag="{x:Static logic:BlackLevel.Full}" Click="OnBlackLevel" AutomationProperties.AutomationId="BlackFull" />
+            <RadioButton x:Name="BlackAuto" Content="Automatisch" Tag="{x:Static logic:BlackLevel.Auto}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackAuto" />
+            <RadioButton x:Name="BlackLimited" Content="Begrenzt" Tag="{x:Static logic:BlackLevel.Limited}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackLimited" />
+            <RadioButton x:Name="BlackFull" Content="Voll" Tag="{x:Static logic:BlackLevel.Full}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackFull" />
           </WrapPanel>
           <TextBlock Style="{StaticResource Small}" Text="Schwarz sieht grau aus: Begrenzt. Dunkles verschwindet: Voll." />
 
@@ -72,13 +72,13 @@
           <TextBlock Style="{StaticResource Small}" Margin="0,5,0,0" Text="Nur erhöhen, wenn der Ton vor dem Bild kommt." />
 
           <TextBlock Style="{StaticResource Section}" Text="START" />
-          <CheckBox x:Name="StartFullscreenBox" Margin="0,12,0,4" Content="Gleich im Vollbild starten" Click="OnStartFullscreen"
+          <CheckBox x:Name="StartFullscreenBox" Margin="0,12,0,4" Content="Gleich im Vollbild starten" Checked="OnStartFullscreen" Unchecked="OnStartFullscreen"
                     AutomationProperties.AutomationId="StartFullscreenBox" />
           <TextBlock Style="{StaticResource Label}" Text="Monitor für das Vollbild" />
           <Button x:Name="MonitorButton" Style="{StaticResource Choice}" Click="OnMonitor" AutomationProperties.AutomationId="MonitorButton" />
 
           <TextBlock Style="{StaticResource Section}" Text="HILFE" />
-          <CheckBox x:Name="StatsBox" Margin="0,12,0,12" Content="Messwerte zeigen (F3)" Click="OnStats" AutomationProperties.AutomationId="StatsBox" />
+          <CheckBox x:Name="StatsBox" Margin="0,12,0,12" Content="Messwerte zeigen (F3)" Checked="OnStats" Unchecked="OnStats" AutomationProperties.AutomationId="StatsBox" />
           <Button x:Name="CopyReportButton" HorizontalAlignment="Left" Click="OnCopyReport" AutomationProperties.AutomationId="CopyReportButton" />
           <TextBlock x:Name="VersionText" Style="{StaticResource Small}" Margin="0,12,0,0" AutomationProperties.AutomationId="VersionText" />
         </StackPanel>

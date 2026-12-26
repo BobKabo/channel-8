@@ -109,7 +109,8 @@ internal sealed class ObsCore : IDisposable
         IsDisplayHdr = monitor?.IsHdrEnabled ?? false;
         _display?.UpdateColorSpace();
 
-        var (num, den) = FormatChoice.RenderRate(refreshRate);
+        // Windows nennt der Oberfläche nur ganze Hz. 59 statt 59,94 wäre ein verlorenes Bild pro Sekunde
+        var (num, den) = FormatChoice.RenderRate(monitor?.RefreshRateExact is > 1 and var exact && Math.Abs(exact - refreshRate) < 1.5 ? exact : refreshRate);
 
         // Normales Bild auf einem HDR-Monitor so hell wie alle anderen Fenster, sonst der Standard von OBS
         var wanted = _video with { Num = num, Den = den, White = IsDisplayHdr ? monitor!.SdrWhiteLevelNits : StandardWhite };

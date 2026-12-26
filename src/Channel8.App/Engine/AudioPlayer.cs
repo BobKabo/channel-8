@@ -91,7 +91,15 @@ internal sealed class AudioPlayer : IDisposable
         {
             using (device)
             {
-                list.Add(new AudioDevice(device.ID, device.FriendlyName));
+                try
+                {
+                    list.Add(new AudioDevice(device.ID, device.FriendlyName));
+                }
+                catch (COMException ex)
+                {
+                    // Gerade abgezogen
+                    Log.Write($"Tongerät übersprungen: {ex.Message}");
+                }
             }
         }
 

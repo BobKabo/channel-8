@@ -89,7 +89,11 @@ internal static class Menus
             yield return Item($"Mode_{index}", Labels.Mode(mode), chosen == mode, () => Choose(mode));
         }
 
-        void Choose(VideoMode? mode) => session.Change(session.Settings with { Mode = mode });
+        void Choose(VideoMode? mode) => session.Change(session.Settings with
+        {
+            Mode = mode,
+            Hdr = mode is null ? session.Settings.Hdr : mode.IsHdr ? HdrMode.On : HdrMode.Off,
+        });
     }
 
     public static IEnumerable<MenuItem> FullscreenMonitors(Session session)

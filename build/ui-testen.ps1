@@ -193,12 +193,12 @@ Abschnitt 'demo' @('--demo') {
     Druecke MuteButton; Foto '4-stumm'; Druecke MuteButton
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 35) 'Stumm ändert die Lautstärke nicht'
 
-    foreach ($id in 'ScaleOneToOne', 'ScaleFill', 'HdrOff', 'BlackFull') { Klicke $id }
+    foreach ($id in 'ScaleOneToOne', 'ScaleFill', 'HdrOn', 'BlackFull') { Klicke $id }
     (Regler DelaySlider).SetValue(50)
     # Gespeichert wird eine halbe Sekunde nach der letzten Änderung
     Pruefe (Warte { (Gespeichert Scale) -eq 'Fill' -and (Gespeichert Hdr) -eq 'Off' -and (Gespeichert BlackLevel) -eq 'Full' -and
         (Gespeichert AudioDelayMs) -eq 50 } 3) 'Bild, HDR, Schwarzwert und Verzögerung werden gespeichert'
-    foreach ($id in 'ScaleFit', 'HdrAuto', 'BlackAuto') { Klicke $id }
+    foreach ($id in 'ScaleFit', 'HdrOff', 'BlackAuto') { Klicke $id }
     Klicke StatsBox
     Pruefe (Warte { $null -ne (Finde StatsNote) } 2) 'Messwerte erscheinen'
     Foto '5-messwerte'; Klicke StatsBox
