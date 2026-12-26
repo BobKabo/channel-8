@@ -8,7 +8,7 @@ public static class FormatChoice
     private const int FallbackHz = 60;
 
     /// <summary>DirectShow rechnet in 100 ns pro Bild.</summary>
-    public static double FpsFromInterval(long interval) => Math.Round(10_000_000.0 / interval, 2);
+    public static double FpsFromInterval(long interval) => interval > 0 ? Math.Round(10_000_000.0 / interval, 2) : 0;
 
     /// <summary>
     /// Beste zuerst. Flüssig geht vor scharf, unkomprimiert vor MJPEG (das kostet Bildqualität und Zeit beim Entpacken).
