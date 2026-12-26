@@ -158,8 +158,9 @@ public sealed class CaptureEngine : ICaptureEngine
         _disposed = true;
         _work.CompleteAdding();
 
-        // Hängt ein Treiber, endet das Programm trotzdem: Der Thread ist ein Hintergrund-Thread
-        if (!_thread.Join(TimeSpan.FromSeconds(8)))
+        // Hängt ein Treiber, endet das Programm trotzdem: Der Thread ist ein Hintergrund-Thread.
+        // Kürzer als die 5 s, die ein neu gestartetes Channel 8 auf das alte wartet
+        if (!_thread.Join(TimeSpan.FromSeconds(4)))
         {
             Log.Write("Der Kern ließ sich nicht sauber beenden");
         }
@@ -181,7 +182,7 @@ public sealed class CaptureEngine : ICaptureEngine
     {
         SystemEvents.PowerModeChanged += OnPowerChanged;
         double nextTick = 0;
-        while (!_work.IsCompleted)
+        while (!_work.IsAddingCompleted)
         {
             var wait = Math.Clamp(nextTick - ObsCore.Now, 0, TickSeconds);
             if (_work.TryTake(out var action, TimeSpan.FromSeconds(wait)))
@@ -189,7 +190,7 @@ public sealed class CaptureEngine : ICaptureEngine
                 Guard(action);
             }
 
-            if (ObsCore.Now >= nextTick && !_work.IsCompleted)
+            if (ObsCore.Now >= nextTick && !_work.IsAddingCompleted)
             {
                 Guard(Tick);
                 nextTick = ObsCore.Now + TickSeconds;
@@ -435,6 +436,8 @@ public sealed class CaptureEngine : ICaptureEngine
             return;
         }
 
+        // Geht auch die Vorgabe nicht, liegt es nicht am Format. Sonst liefe die Karte nachher bis zum Neustart in der Vorgabe statt im besten
+        _brokenModes.Clear();
         CloseCard();
         _connection.Fail(ObsCore.Now, failure, message.Trim());
     }

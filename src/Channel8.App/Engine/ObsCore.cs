@@ -230,8 +230,9 @@ internal sealed class ObsCore : IDisposable
         double lastInput = 0;
         _tick = Obs.SubscribeTick(_ =>
         {
-            // Der Mittelwert über die Ankunftszeiten (ns) ändert sich genau dann, wenn ein neues Bild dazukam
-            if (Native.source_profiler_fill_result(handle, ref result) && result.AsyncInput != lastInput)
+            // Der Mittelwert über die Ankunftszeiten (ns) ändert sich genau dann, wenn ein neues Bild dazukam.
+            // 0 heißt „noch keine Messung“, auch nach jedem SetVideo, und ist kein Bild
+            if (Native.source_profiler_fill_result(handle, ref result) && result.AsyncInput > 0 && result.AsyncInput != lastInput)
             {
                 lastInput = result.AsyncInput;
                 Frames.Add(Now);
