@@ -2,13 +2,14 @@
 
 Zeigt Bild und Ton einer Capture Card in einem Fenster oder im Vollbild, ohne OBS Studio. Gemacht für die AVerMedia Live Gamer ULTRA S (GC553Pro) und die Switch 2 unter Windows 11. Aufnehmen und Streamen kann Channel 8 nicht.
 
-Früher Stand: Mit einer echten Karte ist noch nichts geprüft. Was geprüft ist und was nicht, steht in [docs/abnahme.md](docs/abnahme.md).
+eyt hat die erste Testversion mit der eigenen Karte ausprobiert, sie lief. Was genau geprüft ist und was nicht, steht in [docs/abnahme.md](docs/abnahme.md).
 
-## Starten
+## Installieren
 
-1. Auf GitHub unter **Actions** den letzten grünen Lauf öffnen und `Channel8-win-x64` herunterladen.
-2. ZIP ganz entpacken und `Channel8.exe` starten. Installieren muss man nichts.
-3. OBS und andere Programme schließen, die die Karte benutzen.
+1. **[Channel8-Setup.exe](https://github.com/BobKabo/channel-8/releases/latest)** bei der neuesten Version herunterladen und starten.
+2. OBS und andere Programme schließen, die die Karte benutzen.
+
+Gibt es eine neue Version, erscheint in der Leiste der Knopf **Update**. Einstellungen bleiben erhalten. Wer nichts installieren will, nimmt `Channel8-ohne-Installer.zip`, entpackt es ganz und startet `Channel8.exe`.
 
 Beim ersten Start warnt Windows vielleicht mit „Der Computer wurde durch Windows geschützt“ (SmartScreen), weil das Programm nicht signiert ist. **Weitere Informationen**, dann **Trotzdem ausführen**.
 
@@ -33,6 +34,7 @@ Gibt die Konsole HDR aus, in den Einstellungen HDR auf „An“ stellen. Von sel
     dotnet test tests/Channel8.Tests
     dotnet publish src/Channel8.App -c Release -r win-x64 --self-contained -o publish
     pwsh build/obs-kern-holen.ps1 -Ziel publish
+    ISCC.exe /DAppVersion=0.0.1 installer/Channel8.iss
 
 Tests und Bauen gehen auch unter Linux, starten nur unter Windows. Ohne Karte: `Channel8.exe --demo`.
 

@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -22,7 +21,7 @@ internal sealed partial class SettingsWindow : OverlayWindow
         _session = session;
         InitializeComponent();
         CopyReportButton.Content = CopyReport;
-        VersionText.Text = $"Channel 8 · Version {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
+        VersionText.Text = $"Channel 8 · Version {Updater.Current}";
     }
 
     public void Refresh()

@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    paths-ignore: ['docs/**', '*.md']
   pull_request:
   workflow_dispatch:
 
@@ -19,6 +19,7 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
+# Jeder grüne Push auf main wird Version 0.<Laufnummer>.0, wie bei Clippy
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -38,7 +39,9 @@ jobs:
     needs: tests
     runs-on: windows-latest
     permissions:
-      contents: write # nur für den Release bei einem Tag
+      contents: write # für den Release
+    env:
+      APP_VERSION: 0.${{ github.run_number }}.0
     timeout-minutes: 20
     defaults:
       run:
@@ -54,7 +57,7 @@ jobs:
           key: nuget-win-${{ hashFiles('**/*.csproj') }}
 
       - name: Bauen
-        run: dotnet publish src/Channel8.App -c Release -r win-x64 --self-contained -o publish
+        run: dotnet publish src/Channel8.App -c Release -r win-x64 --self-contained -p:Version=$env:APP_VERSION -o publish
 
       # Nur das Fertige zwischenspeichern, nicht das große OBS-ZIP. Neue Version = neues Skript = neuer Schlüssel
       - id: kern
@@ -95,14 +98,39 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # Tag v0.1.0-beta.1 = Vorabversion zum Herunterladen, Tag v1.0.0 = richtige Version. Nur wenn alles davor grün war
+      - id: inno
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/inno
+          key: innosetup-7.1.1
+      - name: Installer bauen
+        run: |
+          $inno = "$env:RUNNER_TEMP/inno"
+          if (-not (Test-Path "$inno/ISCC.exe")) {
+            $datei = "$env:RUNNER_TEMP/inno-setup.exe"
+            Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile $datei
+            if ((Get-FileHash $datei).Hash -ne '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0') { throw 'Prüfsumme von Inno Setup stimmt nicht' }
+            Start-Process $datei -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$inno`""
+          }
+          & "$inno/ISCC.exe" /Q "/DAppVersion=$env:APP_VERSION" "/DSourceDir=$((Resolve-Path publish).Path)" installer/Channel8.iss
+          if ($LASTEXITCODE) { throw 'Installer ließ sich nicht bauen' }
+      - name: Installer testen
+        timeout-minutes: 8
+        run: pwsh -File build/installer-testen.ps1 -Setup setup-out/Channel8-Setup.exe -Version $env:APP_VERSION
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Channel8-Setup
+          path: setup-out/Channel8-Setup.exe
+          retention-days: 30
+
+      # Nur wenn alles davor grün war. Den findet der Update-Knopf im Programm
       - name: Release anlegen
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
+          TEXT: ${{ github.event.head_commit.message }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
-          Compress-Archive publish/* "Channel8-$tag.zip"
-          Compress-Archive artifacts/* "Testergebnis-$tag.zip"
-          $art = $tag.Contains('-') ? @('--prerelease') : @()
-          gh release create $tag "Channel8-$tag.zip" "Testergebnis-$tag.zip" --title "Channel 8 $tag" --verify-tag --notes "ZIP ganz entpacken, dann Channel8.exe starten (nicht direkt aus dem ZIP). Warnt Windows: Weitere Informationen, Trotzdem ausführen. Mehr in LIESMICH.txt." @art
+          Compress-Archive publish/* Channel8-ohne-Installer.zip
+          $neu = ($env:TEXT -split "`n")[0]
+          gh release create "v$env:APP_VERSION" setup-out/Channel8-Setup.exe Channel8-ohne-Installer.zip --target $env:GITHUB_SHA --title "Channel 8 $env:APP_VERSION" --notes "$neu`n`nChannel8-Setup.exe herunterladen und starten. Warnt Windows: Weitere Informationen, Trotzdem ausführen."
+          if ($LASTEXITCODE) { throw 'Release ließ sich nicht anlegen' }

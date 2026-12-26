@@ -43,6 +43,13 @@ internal sealed partial class BarWindow : OverlayWindow
         MuteIcon.Data = Shape(settings.Muted || settings.Volume == 0 ? "IconMuted" : "IconSound");
         SetLabel(MuteButton, settings.Muted ? "Ton an" : "Stumm", "M");
 
+        var updater = _main.Updater;
+        UpdateButton.Visibility = updater.Available is null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateButton.IsEnabled = updater.Percent is null;
+        UpdateButton.Content = updater.Percent is { } percent ? $"Lädt {percent} %" : updater.Failed ? "Nochmal versuchen" : "Update";
+        UpdateButton.ToolTip = updater.Failed ? "Das Update ging nicht. Ist das Internet da?"
+            : $"Version {updater.Available?.Version} ist da. Channel 8 startet dafür kurz neu.";
+
         FullscreenIcon.Data = Shape(_main.IsFullscreen ? "IconWindowed" : "IconFullscreen");
         SetLabel(FullscreenButton, _main.IsFullscreen ? "Vollbild verlassen" : "Vollbild", "F11");
     }
@@ -74,6 +81,14 @@ internal sealed partial class BarWindow : OverlayWindow
     }
 
     private void OnSettings(object sender, RoutedEventArgs e) => _main.TogglePanel();
+
+    private async void OnUpdate(object sender, RoutedEventArgs e)
+    {
+        if (await _main.Updater.InstallAsync())
+        {
+            _main.Close();
+        }
+    }
 
     private void OnFullscreen(object sender, RoutedEventArgs e) => _main.ToggleFullscreen();
 }

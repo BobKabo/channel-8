@@ -42,7 +42,17 @@ internal sealed partial class App : Application
 
         var demo = DemoOptions.Parse(e.Args);
         _session = new Session(CreateEngine(demo), new SettingsStore(Path.Combine(Log.DataFolder, demo.Enabled ? "einstellungen-demo.json" : "einstellungen.json")));
-        var window = new MainWindow(_session);
+        var updater = new Updater();
+        if (!demo.Enabled)
+        {
+            _ = updater.CheckAsync();
+        }
+        else if (demo.Update)
+        {
+            updater.Pretend(new(new(9, 9, 9), new("https://example.com"), "", new("https://example.com")));
+        }
+
+        var window = new MainWindow(_session, updater);
         MainWindow = window;
         ThreadPool.RegisterWaitForSingleObject(_showEvent, (_, _) => Dispatcher.BeginInvoke(window.BringToFront), null, -1, false);
         SessionEnding += (_, _) => window.Close();

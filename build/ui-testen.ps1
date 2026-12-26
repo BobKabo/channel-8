@@ -211,7 +211,7 @@ Abschnitt 'echter-kern' @() {
 }
 $log = "$Out/protokoll-echter-kern.txt"
 Pruefe ((Test-Path $log) -and (Get-Content $log -Raw) -match 'OBS-Kern \d+\.\d+') 'OBS-Kern wurde geladen'
-Pruefe ((Test-Path $log) -and -not (Select-String $log -SimpleMatch $env:USERNAME, $env:USERPROFILE)) 'Kein Benutzername im Protokoll'
+Pruefe ((Test-Path $log) -and -not (Select-String -Path $log -SimpleMatch -Pattern $env:USERNAME, $env:USERPROFILE)) 'Kein Benutzername im Protokoll'
 
 Abschnitt 'demo' @('--demo') {
     # Erst warten, bis die Leiste vom Start weg ist, sonst beweist der Test nichts
@@ -280,6 +280,11 @@ Abschnitt 'neustart' @('--demo', '--hdr', '--geschuetzt') {
     LeisteDruecke SettingsButton
     Klicke HdrOff
     Pruefe (Warte { (Gespeichert Hdr) -eq 'Off' -and $null -ne (Finde BarWindow) -and $null -eq (Finde HdrBadge) } 3) 'HDR aus: Abzeichen weg und gespeichert'
+}
+
+Abschnitt 'update' @('--demo', '--update') {
+    Pruefe ((LeisteHole UpdateButton).Current.Name -eq 'Update') 'Update-Knopf ist da'
+    Foto '7-update'
 }
 
 Abschnitt 'zweiter-start' @('--demo') {

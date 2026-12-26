@@ -37,9 +37,10 @@ internal sealed partial class MainWindow : Window
         public IEnumerable<NoteWindow> Notes => [Volume, Stats, Hint, Protected];
     }
 
-    public MainWindow(Session session)
+    public MainWindow(Session session, Updater updater)
     {
         _session = session;
+        Updater = updater;
         InitializeComponent();
         Picture.IsEdge = (x, y) => EdgeAt(x, y) != Native.HTNOWHERE;
         Picture.PointerMoved += OnPointerMoved;
@@ -53,6 +54,8 @@ internal sealed partial class MainWindow : Window
     }
 
     public bool IsClosing { get; private set; }
+
+    public Updater Updater { get; }
 
     public bool StatsVisible => _overlays?.Stats.IsOpen == true;
 
@@ -298,6 +301,7 @@ internal sealed partial class MainWindow : Window
 
         _visibility.Show(Now);
         _session.Changed += Refresh;
+        Updater.Changed += Refresh;
         Refresh();
         if (_session.Settings.StartFullscreen)
         {

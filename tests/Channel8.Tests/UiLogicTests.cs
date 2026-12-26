@@ -67,7 +67,7 @@ public class UiLogicTests
     public void Demo_Schalter()
     {
         Assert.False(DemoOptions.Parse([]).Enabled);
-        Assert.Equal(new DemoOptions(true, EngineState.Running, false, false), DemoOptions.Parse(["--demo"]));
+        Assert.Equal(new DemoOptions(true, EngineState.Running, false, false, false), DemoOptions.Parse(["--demo"]));
         foreach (var state in Enum.GetValues<EngineState>())
             Assert.Equal(state, DemoOptions.Parse(["--demo", "--zustand=" + state.ToString().ToLowerInvariant()]).State);
         var all = DemoOptions.Parse(["--hdr", "--demo", "--geschuetzt"]);

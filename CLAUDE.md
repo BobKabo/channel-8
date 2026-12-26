@@ -13,6 +13,11 @@ Unkomprimiert passen 1080p120, 1440p60 (NV12). 1440p120 und 4K60 vermutlich nur 
 - `src/Channel8.App/Ui`, `Theme`: Oberfläche in WPF. Kennt nur `ICaptureEngine`.
 - `tests/Channel8.Tests`: xunit für die Logik.
 - `build/`: Skripte, OBS-Kern wird beim Bauen geladen (feste Version, Prüfsumme), nie verändert.
+- `installer/`: Inno Setup, erzeugt `Channel8-Setup.exe`. `AppId` nie ändern.
+
+## Versionen
+Jeder grüne Push auf `main` (außer reine Doku) wird Release `0.<Laufnummer>.0` mit Installer und ZIP. `Updater.cs` fragt beim Start `releases/latest` ab, geht nur bei öffentlichem Repo.
+Installiert wird nur auf Knopfdruck: Installer mit `/SILENT /UPDATE`, wartet auf den Mutex aus `App.xaml.cs`.
 
 ## Regeln
 - Lizenz GPL-2.0-only (OBS, ObsKit.NET). Kein Code aus Clippys `src/ClipManager*` übernehmen, dort fehlt eine Lizenz. Vorlage ist nur `src/ClippyRekorder` (GPL).
