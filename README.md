@@ -12,7 +12,7 @@ Früher Stand: Mit einer echten Karte ist noch nichts geprüft. Was geprüft ist
 
 Beim ersten Start warnt Windows vielleicht mit „Der Computer wurde durch Windows geschützt“ (SmartScreen), weil das Programm nicht signiert ist. **Weitere Informationen**, dann **Trotzdem ausführen**.
 
-Für HDR in den Einstellungen als Format `1080p60 · HDR` wählen. Von selbst schaltet Channel 8 nicht um.
+Gibt die Konsole HDR aus, in den Einstellungen HDR auf „An“ stellen. Von selbst schaltet Channel 8 nicht um.
 
 ## Tasten
 

@@ -37,5 +37,6 @@ public sealed record AppSettings
     public double WindowTop { get; init; } = double.NaN;
     public double WindowWidth { get; init; } = 1280;
     public double WindowHeight { get; init; } = 720;
+    public bool WindowMaximized { get; init; }
     public bool HintShown { get; init; }
 }

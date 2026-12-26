@@ -93,15 +93,27 @@ internal sealed partial class MainWindow
             var saved = new PixelRect((int)settings.WindowLeft, (int)settings.WindowTop, (int)settings.WindowWidth, (int)settings.WindowHeight);
             Native.Place(_handle, saved.Into(Monitors.At(saved).WorkArea));
         }
+
+        if (settings.WindowMaximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
     }
 
     private void RememberPlace()
     {
+        var placement = new Native.Placement { Length = Marshal.SizeOf<Native.Placement>() };
+        Native.GetWindowPlacement(_handle, ref placement);
+
+        // Im Vollbild zählt, wie das Fenster davor war. Minimiert merkt sich Windows, ob es maximiert zurückkommt (WPF_RESTORETOMAXIMIZED)
+        var maximized = IsFullscreen ? (_style & Native.WS_MAXIMIZE) != 0
+            : Native.IsZoomed(_handle) || (Native.IsIconic(_handle) && (placement.Flags & 2) != 0);
         if (_normalRect.Width > 0)
         {
             _session.Change(_session.Settings with
             {
                 WindowLeft = _normalRect.X, WindowTop = _normalRect.Y, WindowWidth = _normalRect.Width, WindowHeight = _normalRect.Height,
+                WindowMaximized = maximized,
             }, apply: false);
         }
     }
