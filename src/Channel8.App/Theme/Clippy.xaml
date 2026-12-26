@@ -5,7 +5,7 @@
   <!--
     Aussehen von Clippy (github.com/KevOnFire/clip-manager, „Neon-Glas“), nachgebaut und nicht kopiert: Das Projekt hat keine Lizenz.
     Glas ist hier Weiß mit wenig Deckkraft auf dunklem Grund, die Fenster selbst bleiben deckend.
-    Signal, SignalHover, SignalEdge, ChosenFace, AccentLine und StateBackdrop folgen der Windows-Akzentfarbe und kommen aus Designs.cs.
+    Signal, SignalHover, SignalEdge, ChosenFace, ChosenEdge, AccentLine und StateBackdrop folgen der Windows-Akzentfarbe und kommen aus Designs.cs.
   -->
   <SolidColorBrush x:Key="Back" Color="#141418" />
   <SolidColorBrush x:Key="Panel" Color="#1B1B20" />
@@ -15,19 +15,25 @@
   <SolidColorBrush x:Key="Edge" Color="#24FFFFFF" />
   <SolidColorBrush x:Key="Text" Color="#FFFFFF" />
   <SolidColorBrush x:Key="Muted" Color="#C8FFFFFF" />
+  <SolidColorBrush x:Key="IconFace" Color="#73000000" />
+  <SolidColorBrush x:Key="ChoiceFace" Color="Transparent" />
+  <SolidColorBrush x:Key="ChoiceText" Color="#C8FFFFFF" />
   <SolidColorBrush x:Key="ChosenText" Color="#FFFFFF" />
 
   <FontFamily x:Key="Font">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <!-- Die Messwerte stehen in Spalten und brauchen gleich breite Zeichen -->
+  <FontFamily x:Key="StatsFont">/Channel8;component/Fonts/#JetBrains Mono</FontFamily>
 
   <sys:Boolean x:Key="Uppercase">False</sys:Boolean>
-  <sys:Double x:Key="HeadingSize">15</sys:Double>
+  <sys:Double x:Key="HeadingSize">16</sys:Double>
   <FontWeight x:Key="HeadingWeight">SemiBold</FontWeight>
   <sys:Double x:Key="StateSize">40</sys:Double>
   <sys:Double x:Key="ButtonHeight">36</sys:Double>
-  <sys:Double x:Key="ChoiceHeight">30</sys:Double>
+  <sys:Double x:Key="ChoiceHeight">28</sys:Double>
+  <sys:Double x:Key="ChoiceSize">12</sys:Double>
   <sys:Double x:Key="PrimaryHeight">40</sys:Double>
   <CornerRadius x:Key="Radius">10</CornerRadius>
-  <CornerRadius x:Key="ChoiceRadius">15</CornerRadius> <!-- halbe Höhe = Pille -->
+  <CornerRadius x:Key="ChoiceRadius">14</CornerRadius> <!-- halbe Höhe = Pille -->
   <sys:Double x:Key="FocusRadius">12</sys:Double>
   <Thickness x:Key="FrameThickness">1</Thickness>
   <Visibility x:Key="RasterVisibility">Collapsed</Visibility>
@@ -65,8 +71,16 @@
   </Style>
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Margin" Value="0,12,0,0" />
-    <Setter Property="Padding" Value="16,14" />
-    <Setter Property="Background" Value="#0DFFFFFF" />
+    <Setter Property="Padding" Value="18,16" />
+    <Setter Property="Background">
+      <Setter.Value>
+        <LinearGradientBrush EndPoint="0,1">
+          <GradientStop Color="#17FFFFFF" Offset="0" />
+          <GradientStop Color="#0BFFFFFF" Offset="0.4" />
+          <GradientStop Color="#08FFFFFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter.Value>
+    </Setter>
     <Setter Property="BorderBrush" Value="{StaticResource Line}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="14" />
@@ -81,7 +95,7 @@
       <Trigger Property="IsPressed" Value="True">
         <Setter TargetName="Face" Property="RenderTransform">
           <Setter.Value>
-            <ScaleTransform ScaleX="0.95" ScaleY="0.95" />
+            <ScaleTransform ScaleX="0.92" ScaleY="0.92" />
           </Setter.Value>
         </Setter>
       </Trigger>

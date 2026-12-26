@@ -19,7 +19,7 @@ internal sealed class NoteWindow : OverlayWindow
     private readonly DispatcherTimer _timer = new();
     private readonly NotePlace _place;
 
-    public NoteWindow(MainWindow main, string id, string name, NotePlace place) : base(main)
+    public NoteWindow(MainWindow main, string id, string name, NotePlace place, string font = "Font") : base(main)
     {
         _place = place;
         ClickThrough = true;
@@ -27,6 +27,7 @@ internal sealed class NoteWindow : OverlayWindow
         Title = name;
         AutomationProperties.SetAutomationId(this, id);
         AutomationProperties.SetAutomationId(_text, id + "Text");
+        _text.SetResourceReference(TextBlock.FontFamilyProperty, font);
         _frame = new Border { Child = _text };
         _frame.SetResourceReference(Border.BorderThicknessProperty, "FrameThickness");
         _frame.SetResourceReference(Border.BorderBrushProperty, "Edge");

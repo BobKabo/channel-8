@@ -17,6 +17,7 @@
 
   <!-- Nozzle hat Regular, Bold und Black. JetBrains Mono springt ein, falls ein Zeichen fehlt -->
   <FontFamily x:Key="Font">/Channel8;component/Fonts/#Nozzle, /Channel8;component/Fonts/#JetBrains Mono</FontFamily>
+  <FontFamily x:Key="StatsFont">/Channel8;component/Fonts/#Nozzle, /Channel8;component/Fonts/#JetBrains Mono</FontFamily>
 
   <sys:Boolean x:Key="Uppercase">True</sys:Boolean>
   <sys:Double x:Key="HeadingSize">17</sys:Double>
@@ -29,6 +30,11 @@
   <CornerRadius x:Key="ChoiceRadius">8</CornerRadius>
   <sys:Double x:Key="FocusRadius">0</sys:Double> <!-- 0 = Eck-Klammern -->
   <Thickness x:Key="FrameThickness">1,1,1,4</Thickness>
+  <sys:Double x:Key="ChoiceSize">13</sys:Double>
+  <SolidColorBrush x:Key="IconFace" Color="#222B0D" /> <!-- wie Face -->
+  <SolidColorBrush x:Key="ChoiceFace" Color="#222B0D" /> <!-- wie Face -->
+  <SolidColorBrush x:Key="ChoiceText" Color="#ECE8DE" /> <!-- wie Text -->
+  <SolidColorBrush x:Key="ChosenEdge" Color="#C8FF00" /> <!-- wie Signal -->
   <SolidColorBrush x:Key="ChosenFace" Color="#222B0D" /> <!-- wie Face -->
   <SolidColorBrush x:Key="ChosenText" Color="#C8FF00" /> <!-- wie Signal -->
 

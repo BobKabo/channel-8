@@ -288,7 +288,7 @@ internal sealed partial class MainWindow : Window
     private void Begin()
     {
         _overlays = new(new(this), new(this, _session), new(this, _session),
-            new(this, "VolumeNote", "Lautstärke", NotePlace.Bottom), new(this, "StatsNote", "Messwerte", NotePlace.BottomLeft),
+            new(this, "VolumeNote", "Lautstärke", NotePlace.Bottom), new(this, "StatsNote", "Messwerte", NotePlace.BottomLeft, "StatsFont"),
             new(this, "HintNote", "Hinweis", NotePlace.Top), new(this, "ProtectedNote", "Hinweis zum schwarzen Bild", NotePlace.Top));
         FocusPicture();
 

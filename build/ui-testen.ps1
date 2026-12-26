@@ -289,6 +289,16 @@ Abschnitt 'neustart' @('--demo', '--hdr', '--geschuetzt') {
     Pruefe (Warte { (Gespeichert Hdr) -eq 'Off' -and $null -ne (Finde BarWindow) -and $null -eq (Finde HdrBadge) } 3) 'HDR aus: Abzeichen weg und gespeichert'
 }
 
+$gemerkt = Get-Content $demoDatei -Raw | ConvertFrom-Json
+$gemerkt.Design = 'Clippy'
+$gemerkt | ConvertTo-Json | Set-Content $demoDatei -Encoding utf8NoBOM
+Abschnitt 'clippy' @('--demo', '--zustand=NoSignal') {
+    Pruefe (Warte { (Hole StateTitle).Current.Name -ceq 'Kein Signal' } 5) "Startet im gemerkten Design Clippy: $((Hole StateTitle).Current.Name)"
+    Start-Sleep -Milliseconds 500; Foto '10-clippy'
+}
+$gemerkt.Design = 'Eyt'
+$gemerkt | ConvertTo-Json | Set-Content $demoDatei -Encoding utf8NoBOM
+
 Abschnitt 'update' @('--demo', '--update') {
     Pruefe ((LeisteHole UpdateButton).Current.Name -eq 'Update') 'Update-Knopf ist da'
     Foto '7-update'

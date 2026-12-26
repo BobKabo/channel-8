@@ -36,9 +36,11 @@ internal static class Designs
         var accent = Color.FromRgb(r, g, b);
 
         theme["Signal"] = theme["SignalEdge"] = Frozen(new SolidColorBrush(accent));
-        theme["SignalHover"] = Frozen(new SolidColorBrush(Mix(accent, Colors.White, 0.2f)));
+        // Ränder etwas heller als Flächen, sonst leuchten sie auf dem dunklen Grund nicht
+        var bright = Mix(accent, Colors.White, 0.2f);
+        theme["SignalHover"] = theme["ChosenEdge"] = Frozen(new SolidColorBrush(bright));
         theme["ChosenFace"] = Frozen(new SolidColorBrush(Color.FromArgb(0x2E, r, g, b)));
-        theme["AccentLine"] = Frozen(new SolidColorBrush(Color.FromArgb(0x66, r, g, b)));
+        theme["AccentLine"] = Frozen(new SolidColorBrush(Color.FromArgb(0x80, bright.R, bright.G, bright.B)));
         theme["StateBackdrop"] = Frozen(new RadialGradientBrush(
             [new(Mix(back, accent, 0.3f), 0), new(Mix(back, accent, 0.1f), 0.5), new(back, 1)])
         {

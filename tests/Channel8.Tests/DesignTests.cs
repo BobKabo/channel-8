@@ -30,7 +30,7 @@ public class DesignTests
             .Append(Path.Combine(app, "Theme", "Common.xaml"))
             .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"\{DynamicResource (\w+)\}"))
             .Select(match => match.Groups[1].Value)
-            .Concat(["Panel", "Text", "Font", "Edge", "FrameThickness", "Signal", "Muted"])
+            .Concat(["Panel", "Text", "Font", "StatsFont", "Edge", "FrameThickness", "Signal", "Muted"])
             .Distinct().ToList();
         Assert.NotEmpty(used);
 

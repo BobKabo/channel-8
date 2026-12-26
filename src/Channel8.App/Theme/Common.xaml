@@ -80,6 +80,7 @@
 
   <!-- Quadratischer Knopf nur mit Zeichen -->
   <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource Block}">
+    <Setter Property="Background" Value="{DynamicResource IconFace}" />
     <Setter Property="Width" Value="{DynamicResource ButtonHeight}" />
     <Setter Property="Padding" Value="0" />
   </Style>
@@ -126,12 +127,15 @@
 
   <Style TargetType="RadioButton" BasedOn="{StaticResource Block}">
     <Setter Property="Border.CornerRadius" Value="{DynamicResource ChoiceRadius}" />
+    <Setter Property="Background" Value="{DynamicResource ChoiceFace}" />
+    <Setter Property="Foreground" Value="{DynamicResource ChoiceText}" />
+    <Setter Property="FontSize" Value="{DynamicResource ChoiceSize}" />
     <Setter Property="Height" Value="{DynamicResource ChoiceHeight}" />
     <Setter Property="Margin" Value="0,0,8,6" />
     <Style.Triggers>
       <Trigger Property="IsChecked" Value="True">
         <Setter Property="Background" Value="{DynamicResource ChosenFace}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Signal}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ChosenEdge}" />
         <Setter Property="Foreground" Value="{DynamicResource ChosenText}" />
       </Trigger>
       <!-- Hier nochmal, damit das Drüberfahren auch beim gewählten Knopf gewinnt -->
@@ -200,7 +204,7 @@
             </Trigger>
             <Trigger Property="IsHighlighted" Value="True">
               <Setter TargetName="Row" Property="Background" Value="{DynamicResource FaceHover}" />
-              <Setter Property="Foreground" Value="{DynamicResource Signal}" />
+              <Setter Property="Foreground" Value="{DynamicResource ChosenText}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Foreground" Value="{DynamicResource Muted}" />
