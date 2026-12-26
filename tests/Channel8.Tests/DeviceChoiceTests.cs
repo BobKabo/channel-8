@@ -85,6 +85,14 @@ public class DeviceChoiceTests
         Assert.Equal(card, DeviceChoice.PickAudio(video, [Mic, BrioMic, card]));
     }
 
+    [Fact]
+    public void Von_zwei_Eingaengen_der_Karte_gewinnt_der_HDMI_Ton()
+    {
+        var line = new AudioDevice("5", "Line In (Live Gamer Ultra S)");
+        var hdmi = new AudioDevice("6", "HDMI (Live Gamer Ultra S)");
+        Assert.Equal(hdmi, DeviceChoice.PickAudio("Live Gamer Ultra S", [Mic, line, hdmi]));
+    }
+
     [Theory]
     [InlineData("Live Gamer Ultra S")]
     [InlineData("USB Video")]

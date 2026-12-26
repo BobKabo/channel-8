@@ -160,6 +160,70 @@ public class ConnectionLogicTests
     }
 
     [Fact]
+    public void Neustart_bei_offener_Karte_oeffnet_genau_einmal_neu()
+    {
+        var w = new World().Run(5);
+        w.Opened.Clear();
+        w.Logic.Restart(w.Now);
+        w.Run(5);
+        Assert.Single(w.Opened);
+        Assert.Equal(EngineState.Running, w.Logic.State);
+        Assert.Equal(0, w.Logic.Reconnects); // vom Nutzer gewollt, keine Störung
+    }
+
+    [Fact]
+    public void Nach_einem_Neustart_wird_nur_einmal_geschlossen()
+    {
+        var w = new World().Run(5);
+        w.Logic.Restart(w.Now);
+        w.Logic.Restart(w.Now); // zwei schnelle Klicks
+        Assert.Equal(ConnectionAction.Close, w.Logic.Tick(w.Now + 0.1, false, null));
+        Assert.Equal(ConnectionAction.None, w.Logic.Tick(w.Now + 0.2, false, null));
+    }
+
+    [Fact]
+    public void Gescheitert_nach_einem_Neustart_schliesst_nicht_nochmal()
+    {
+        var w = new World().Run(5);
+        w.Logic.Restart(w.Now);
+        w.Logic.Fail(w.Now, EngineState.Failed); // der Aufrufer hat schon geschlossen
+        Assert.Equal(ConnectionAction.None, w.Logic.Tick(w.Now + 0.1, false, null));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Standby_gibt_die_Karte_frei_auch_direkt_nach_einem_Neustart(bool restarted)
+    {
+        var w = new World().Run(5);
+        if (restarted) w.Logic.Restart(w.Now);
+        w.Logic.Suspend();
+        Assert.Equal(ConnectionAction.Close, w.Logic.Tick(w.Now + 0.1, true, w.Now));
+        Assert.Equal(ConnectionAction.None, w.Logic.Tick(w.Now + 0.2, true, null));
+    }
+
+    [Fact]
+    public void Solange_Bilder_kommen_zaehlt_eine_lueckenhafte_Geraeteliste_nicht()
+    {
+        var w = new World().Run(5);
+        Assert.Equal(ConnectionAction.None, w.Logic.Tick(w.Now + 0.1, false, w.Now));
+        Assert.Equal(EngineState.Running, w.Logic.State);
+    }
+
+    [Fact]
+    public void Ohne_Signal_wird_alle_30_Sekunden_neu_geoeffnet()
+    {
+        // Manche Karten bleiben nach einem Wechsel an der Konsole hängen
+        var w = new World().Run(5);
+        w.Signal = false;
+        w.Opened.Clear();
+        w.Run(100);
+        var gaps = w.Opened.Zip(w.Opened.Skip(1), (a, b) => b - a).ToList();
+        Assert.Equal(3, w.Opened.Count);
+        Assert.All(gaps, g => Assert.Equal(30, g, 0.25));
+    }
+
+    [Fact]
     public void Konsole_aus_heisst_NoSignal_und_kommt_wieder()
     {
         var w = new World().Run(5);

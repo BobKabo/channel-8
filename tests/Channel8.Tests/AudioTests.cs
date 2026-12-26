@@ -108,55 +108,6 @@ public class ResamplerTests
 
 public class AudioPipeTests
 {
-    /// <summary>Karte und Kopfhörer mit eigenen Uhren. Liefert die Anzahl Aussetzer nach der Einschwingzeit.</summary>
-    static (double Min, double Max, long Dropouts, double Ppm) Simulate(AudioPipe pipe, double ppm, double seconds, double settle, double jitterMs = 2, int block = 480)
-    {
-        var random = new Random(8);
-        var input = new float[block * 2];
-        var output = new float[block * 2];
-        double nextWrite = 0, nextRead = 0.05, min = double.MaxValue, max = 0;
-        long before = 0;
-        bool settled = false;
-        double cardTime = 0, ppmSum = 0;
-        long reads = 0;
-        while (nextRead < seconds)
-        {
-            if (nextWrite <= nextRead)
-            {
-                pipe.Write(input);
-                cardTime += 0.01 / (1 + ppm * 1e-6);
-                nextWrite = cardTime + random.NextDouble() * jitterMs / 1000;
-                continue;
-            }
-            pipe.Read(output);
-            nextRead += 0.01;
-            if (nextRead < settle) continue;
-            if (!settled) { settled = true; before = pipe.Dropouts; }
-            min = Math.Min(min, pipe.BufferMs);
-            max = Math.Max(max, pipe.BufferMs);
-            ppmSum += pipe.DriftPpm;
-            reads++;
-        }
-        // Mittelwert: Die 10-ms-Blöcke beider Seiten wandern gegeneinander, der Momentwert schwankt im Takt dieser Schwebung
-        return (min, max, pipe.Dropouts - before, ppmSum / reads);
-    }
-
-    [Theory]
-    [InlineData(200, 4000, 4 * 3600)]  // kleine Abtastrate, sonst rechnet der Test minutenlang; der Regler kennt nur ms
-    [InlineData(-200, 4000, 4 * 3600)]
-    [InlineData(200, 48000, 600)]
-    [InlineData(-200, 48000, 600)]
-    public void Stundenlang_mit_auseinanderlaufenden_Uhren(double ppm, int rate, double seconds)
-    {
-        var pipe = new AudioPipe(rate, rate);
-        var (min, max, dropouts, measured) = Simulate(pipe, ppm, seconds, 180, block: rate / 100);
-        Assert.Equal(0, dropouts);
-        Assert.InRange(pipe.TargetMs, 20, 61);
-        Assert.True(min > 0, "Puffer lief leer");
-        Assert.True(max < pipe.TargetMs + 25, $"Puffer wuchs auf {max:F0} ms bei Ziel {pipe.TargetMs:F0} ms");
-        Assert.Equal(ppm, measured, 20.0);
-    }
-
     [Fact]
     public void Andere_Abtastrate_am_Kopfhoerer()
     {
@@ -227,11 +178,11 @@ public class AudioPipeTests
     public void Verzoegerung_wird_eingehalten()
     {
         var pipe = new AudioPipe(48000, 48000) { DelayMs = 200 };
-        Simulate(pipe, 0, 60, 30);
+        TwoClocks.Simulate(pipe, 0, 60, 30);
         Assert.Equal(200, pipe.BufferMs, 80.0);
         Assert.True(pipe.BufferMs >= 190, $"{pipe.BufferMs}");
         pipe.DelayMs = 0;
-        Simulate(pipe, 0, 60, 30);
+        TwoClocks.Simulate(pipe, 0, 60, 30);
         Assert.True(pipe.BufferMs < 80, $"{pipe.BufferMs}");
     }
 
@@ -257,6 +208,19 @@ public class AudioPipeTests
         Assert.Equal(0f, output[^1], 1e-4f);
     }
 
+    [Fact]
+    public void Lautester_Wert_zaehlt_vor_der_Lautstaerke_und_nur_einmal()
+    {
+        // Darauf baut der Hinweis „schwarz und still“: Stumm in Channel 8 ist keine Stille der Karte
+        var pipe = new AudioPipe(48000, 48000) { Gain = 0 };
+        pipe.Write([0.1f, -0.6f, 0.2f, 0f]);
+        Assert.Equal(0.6f, pipe.TakePeak());
+        Assert.Equal(0f, pipe.TakePeak());
+    }
+}
+
+public class AudioPipeThreadTests
+{
     [Fact]
     public async Task Schreiben_und_Lesen_aus_zwei_Threads()
     {
@@ -294,3 +258,61 @@ public class AudioPipeTests
         await Task.WhenAll(writer, reader).WaitAsync(TimeSpan.FromSeconds(20));
     }
 }
+
+static class TwoClocks
+{
+    /// <summary>Karte und Kopfhörer mit eigenen Uhren. Liefert die Anzahl Aussetzer nach der Einschwingzeit.</summary>
+    public static (double Min, double Max, long Dropouts, double Ppm) Simulate(AudioPipe pipe, double ppm, double seconds, double settle, double jitterMs = 2, int block = 480)
+    {
+        var random = new Random(8);
+        var input = new float[block * 2];
+        var output = new float[block * 2];
+        double nextWrite = 0, nextRead = 0.05, min = double.MaxValue, max = 0;
+        long before = 0;
+        bool settled = false;
+        double cardTime = 0, ppmSum = 0;
+        long reads = 0;
+        while (nextRead < seconds)
+        {
+            if (nextWrite <= nextRead)
+            {
+                pipe.Write(input);
+                cardTime += 0.01 / (1 + ppm * 1e-6);
+                nextWrite = cardTime + random.NextDouble() * jitterMs / 1000;
+                continue;
+            }
+            pipe.Read(output);
+            nextRead += 0.01;
+            if (nextRead < settle) continue;
+            if (!settled) { settled = true; before = pipe.Dropouts; }
+            min = Math.Min(min, pipe.BufferMs);
+            max = Math.Max(max, pipe.BufferMs);
+            ppmSum += pipe.DriftPpm;
+            reads++;
+        }
+        // Mittelwert: Die 10-ms-Blöcke beider Seiten wandern gegeneinander, der Momentwert schwankt im Takt dieser Schwebung
+        return (min, max, pipe.Dropouts - before, ppmSum / reads);
+    }
+}
+
+/// <summary>Jeder Dauerlauf hat eine eigene Klasse, denn nur Klassen laufen bei xunit gleichzeitig.</summary>
+public abstract class LongRun(double ppm, int rate, double seconds)
+{
+    [Fact]
+    public void Stundenlang_mit_auseinanderlaufenden_Uhren()
+    {
+        var pipe = new AudioPipe(rate, rate);
+        var (min, max, dropouts, measured) = TwoClocks.Simulate(pipe, ppm, seconds, 180, block: rate / 100);
+        Assert.Equal(0, dropouts);
+        Assert.InRange(pipe.TargetMs, 20, 61);
+        Assert.True(min > 0, "Puffer lief leer");
+        Assert.True(max < pipe.TargetMs + 25, $"Puffer wuchs auf {max:F0} ms bei Ziel {pipe.TargetMs:F0} ms");
+        Assert.Equal(ppm, measured, 20.0);
+    }
+}
+
+// Vier Stunden mit kleiner Abtastrate, sonst rechnet der Test minutenlang; der Regler kennt nur ms
+public class LongRunFastCard() : LongRun(200, 4000, 4 * 3600);
+public class LongRunSlowCard() : LongRun(-200, 4000, 4 * 3600);
+public class LongRunFastCard48() : LongRun(200, 48000, 600);
+public class LongRunSlowCard48() : LongRun(-200, 48000, 600);

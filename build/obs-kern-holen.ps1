@@ -31,6 +31,7 @@ Copy-Item "$temp/core/win-dshow/data/locale/en-US.ini" "$Ziel/core/win-dshow/dat
 
 # OBS braucht die Visual-C++-Laufzeit, die nicht auf jedem PC installiert ist. Microsoft erlaubt das Mitliefern dieser Dateien.
 $crt = Get-ChildItem "$env:ProgramFiles/Microsoft Visual Studio/*/*/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT" -Directory |
+  Where-Object { $_.Parent.Parent.Name -match '^\d+(\.\d+)+$' } | # daneben liegen auch Ordner wie "v143"
   Sort-Object { [version]$_.Parent.Parent.Name } -Descending | Select-Object -First 1
 if (-not $crt) { throw 'Visual-C++-Laufzeit nicht gefunden' }
 Copy-Item "$crt/vcruntime140.dll", "$crt/vcruntime140_1.dll", "$crt/msvcp140.dll" $Ziel

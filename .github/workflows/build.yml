@@ -70,9 +70,18 @@ jobs:
           $liesmich = 'publish/LIESMICH.txt'
           (Get-Content $liesmich -Raw) -replace 'Stand: [0-9a-f]{40}', "Stand: $env:GITHUB_SHA" | Set-Content $liesmich -Encoding utf8BOM -NoNewline
 
+      # Vor den Prüfungen, damit es das Programm auch gibt, wenn nur der UI-Test hängt. Ob es taugt, sagt der Lauf: rot heißt nicht verlassen.
+      # upload-artifact packt selbst ein ZIP daraus
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Channel8-win-x64
+          path: publish/
+          retention-days: 30
+          if-no-files-found: error
+
       # Erst einmal mit echtem OBS-Kern starten (Selbsttest), dann die Oberfläche mit künstlicher Karte
       - name: Selbsttest und Oberfläche
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: pwsh -File build/ui-testen.ps1 -Programm publish -Out artifacts
 
       - uses: actions/upload-artifact@v7
@@ -82,11 +91,3 @@ jobs:
           path: artifacts/
           retention-days: 14
           if-no-files-found: ignore
-
-      # upload-artifact packt selbst ein ZIP daraus
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Channel8-win-x64
-          path: publish/
-          retention-days: 30
-          if-no-files-found: error
