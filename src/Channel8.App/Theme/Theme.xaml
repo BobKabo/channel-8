@@ -170,7 +170,7 @@
         <ControlTemplate TargetType="CheckBox">
           <DockPanel Background="Transparent">
             <Border x:Name="Box" Width="20" Height="20" VerticalAlignment="Center" Background="{StaticResource Face}"
-                    BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="4">
+                    BorderBrush="{StaticResource SignalEdge}" BorderThickness="1" CornerRadius="4">
               <Path x:Name="Tick" Data="M4,9 L8,13 L14,5" Stroke="{StaticResource Back}" StrokeThickness="2.5" Visibility="Hidden" />
             </Border>
             <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
