@@ -89,7 +89,7 @@
   <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Block}">
     <Setter Property="Background" Value="{DynamicResource Signal}" />
     <Setter Property="BorderBrush" Value="{DynamicResource SignalEdge}" />
-    <Setter Property="Foreground" Value="{DynamicResource Back}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnSignal}" />
     <Setter Property="FontSize" Value="15" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Height" Value="{DynamicResource PrimaryHeight}" />
@@ -186,7 +186,7 @@
         <ControlTemplate TargetType="MenuItem">
           <Border x:Name="Row" Background="Transparent" Padding="12,7,18,7">
             <DockPanel>
-              <Path x:Name="Tick" Data="M1,6 L5,10 L11,2" Width="22" Stroke="{DynamicResource Signal}" StrokeThickness="2"
+              <Path x:Name="Tick" Data="M1,6 L5,10 L11,2" Width="22" Stroke="{DynamicResource SignalBright}" StrokeThickness="2"
                     VerticalAlignment="Center" Visibility="Hidden" />
               <!-- Umbrechen statt kürzen: Lange Gerätenamen unterscheiden sich oft erst am Ende -->
               <ContentPresenter ContentSource="Header">

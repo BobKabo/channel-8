@@ -5,7 +5,8 @@
   <!--
     Aussehen von Clippy (github.com/KevOnFire/clip-manager, „Neon-Glas“), nachgebaut und nicht kopiert: Das Projekt hat keine Lizenz.
     Glas ist hier Weiß mit wenig Deckkraft auf dunklem Grund, die Fenster selbst bleiben deckend.
-    Signal, SignalHover, SignalEdge, ChosenFace, ChosenEdge, AccentLine und StateBackdrop folgen der Windows-Akzentfarbe und kommen aus Designs.cs.
+    Alles in der Akzentfarbe (Signal, Rail, Chosen, Open, AccentLine, CardShade, StateBackdrop) hängt von den Einstellungen ab und kommt aus Designs.cs,
+    der Farbverlauf hinter den Flächen aus Backdrop.cs.
   -->
   <SolidColorBrush x:Key="Back" Color="#141418" />
   <SolidColorBrush x:Key="Panel" Color="#1B1B20" />
@@ -57,6 +58,13 @@
       </Border>
     </Grid>
   </ControlTemplate>
+  <!-- Dasselbe direkt auf dem Verlauf: darunter dunkler, damit die Schrift lesbar bleibt -->
+  <ControlTemplate x:Key="NeonGlassShaded" TargetType="ContentControl">
+    <Grid>
+      <Border Background="{DynamicResource CardShade}" CornerRadius="16" />
+      <ContentControl Template="{StaticResource NeonGlass}" Padding="{TemplateBinding Padding}" Focusable="False" Content="{TemplateBinding Content}" />
+    </Grid>
+  </ControlTemplate>
   <Style x:Key="BarFrame" TargetType="ContentControl">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="Template" Value="{StaticResource NeonGlass}" />
@@ -65,7 +73,7 @@
   </Style>
   <Style x:Key="StateCard" TargetType="ContentControl">
     <Setter Property="Focusable" Value="False" />
-    <Setter Property="Template" Value="{StaticResource NeonGlass}" />
+    <Setter Property="Template" Value="{StaticResource NeonGlassShaded}" />
     <Setter Property="Padding" Value="32,28" />
     <Setter Property="HorizontalAlignment" Value="Left" />
   </Style>
@@ -88,18 +96,9 @@
 
   <ControlTemplate x:Key="BlockTemplate" TargetType="ButtonBase">
     <Border x:Name="Face" CornerRadius="{TemplateBinding Border.CornerRadius}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="1" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
+            BorderThickness="1" Padding="{TemplateBinding Padding}" theme:Motion.Pressed="{TemplateBinding IsPressed}">
       <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
     </Border>
-    <ControlTemplate.Triggers>
-      <Trigger Property="IsPressed" Value="True">
-        <Setter TargetName="Face" Property="RenderTransform">
-          <Setter.Value>
-            <ScaleTransform ScaleX="0.92" ScaleY="0.92" />
-          </Setter.Value>
-        </Setter>
-      </Trigger>
-    </ControlTemplate.Triggers>
   </ControlTemplate>
 
   <!-- Schiebeschalter -->
@@ -107,7 +106,8 @@
     <DockPanel Background="Transparent">
       <Border x:Name="Box" Width="40" Height="20" VerticalAlignment="Center" Background="{StaticResource Face}"
               BorderBrush="#99FFFFFF" BorderThickness="1" CornerRadius="10">
-        <Ellipse x:Name="Knob" Width="12" Height="12" Margin="3,0" HorizontalAlignment="Left" Fill="{StaticResource Muted}" />
+        <Ellipse x:Name="Knob" Width="12" Height="12" Margin="3,0" HorizontalAlignment="Left" Fill="{StaticResource Muted}"
+                 theme:Motion.Switched="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
       </Border>
       <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
     </DockPanel>
@@ -118,8 +118,7 @@
       <Trigger Property="IsChecked" Value="True">
         <Setter TargetName="Box" Property="Background" Value="{DynamicResource Signal}" />
         <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Signal}" />
-        <Setter TargetName="Knob" Property="Fill" Value="{StaticResource Back}" />
-        <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+        <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource OnSignal}" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
@@ -133,7 +132,7 @@
           <RepeatButton Focusable="False">
             <RepeatButton.Template>
               <ControlTemplate TargetType="RepeatButton">
-                <Border Height="4" Margin="2,0,0,0" CornerRadius="2,0,0,2" Background="{DynamicResource Signal}" />
+                <Border Height="4" Margin="2,0,0,0" CornerRadius="2,0,0,2" Background="{DynamicResource Rail}" />
               </ControlTemplate>
             </RepeatButton.Template>
           </RepeatButton>
@@ -144,7 +143,7 @@
               <ControlTemplate TargetType="Thumb">
                 <Grid>
                   <Ellipse Fill="#45454C" Stroke="{StaticResource Edge}" />
-                  <Ellipse Width="12" Height="12" Fill="{DynamicResource Signal}" />
+                  <Ellipse Width="12" Height="12" Fill="{DynamicResource Rail}" />
                 </Grid>
               </ControlTemplate>
             </Thumb.Template>

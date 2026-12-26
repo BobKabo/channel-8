@@ -9,6 +9,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Channel8.Logic;
 using Channel8.Logic.Ui;
+using Channel8.Theme;
 
 namespace Channel8.Ui;
 
@@ -27,6 +28,7 @@ internal sealed partial class MainWindow : Window
     private readonly WheelSteps _wheel = new();
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly DispatcherTimer _stats = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly Backdrop _backdrop;
     private Overlays? _overlays;
     private EngineStatus? _shownStatus;
     private StateAction _stateAction;
@@ -42,6 +44,7 @@ internal sealed partial class MainWindow : Window
         _session = session;
         Updater = updater;
         InitializeComponent();
+        _backdrop = new(StateView, Panel.BackgroundProperty, "StateBackdrop", covered: false);
         Picture.IsEdge = (x, y) => EdgeAt(x, y) != Native.HTNOWHERE;
         Picture.PointerMoved += OnPointerMoved;
         Picture.Pressed += FocusPicture;
@@ -95,6 +98,11 @@ internal sealed partial class MainWindow : Window
         }
 
         var control = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+        if (Keyboard.FocusedElement is TextBox && !control && e.Key is >= Key.A and <= Key.Z)
+        {
+            return; // Im Farbcode sind F, M und Q Buchstaben
+        }
+
         e.Handled = true;
         switch (e.Key)
         {
@@ -459,10 +467,11 @@ internal sealed partial class MainWindow : Window
 
         var (area, scale) = (Native.ClientRect(_handle), Native.Scale(_handle));
         var (title, bar) = ((int)(TitleHeight * scale), (int)(BarHeight * scale));
+        _backdrop.Show(new(0, 0, area.Width / scale, area.Height / scale));
         if (_visibility.Visible)
         {
-            o.Title.ShowAt(area with { Height = title });
-            o.Bar.ShowAt(area with { Y = area.Bottom - bar, Height = bar });
+            o.Title.ShowAt(area with { Height = title }, area, scale);
+            o.Bar.ShowAt(area with { Y = area.Bottom - bar, Height = bar }, area, scale);
         }
         else
         {
@@ -470,10 +479,12 @@ internal sealed partial class MainWindow : Window
             o.Bar.Hide();
         }
 
-        if (_visibility.Hold.HasFlag(BarHold.Panel))
+        var panel = _visibility.Hold.HasFlag(BarHold.Panel);
+        o.Bar.ShowPanelOpen(panel);
+        if (panel)
         {
             var width = Math.Min(area.Width, (int)(PanelWidth * scale));
-            o.Settings.ShowAt(new(area.Right - width, area.Y + title, width, Math.Max(1, area.Height - title - bar)));
+            o.Settings.ShowAt(new(area.Right - width, area.Y + title, width, Math.Max(1, area.Height - title - bar)), area, scale);
         }
         else
         {

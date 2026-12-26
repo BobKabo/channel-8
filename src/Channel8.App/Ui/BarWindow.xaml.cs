@@ -34,7 +34,7 @@ internal sealed partial class BarWindow : OverlayWindow
 
         HdrBadge.Visibility = running && status.HdrInput ? Visibility.Visible : Visibility.Collapsed;
         HdrBadge.ToolTip = status.HdrOutput ? "HDR ist an" : "Die Konsole schickt HDR, dein Monitor zeigt es ohne HDR";
-        var hdrColor = status.HdrOutput ? "Signal" : "Muted";
+        var hdrColor = status.HdrOutput ? "SignalBright" : "Muted";
         HdrText.SetResourceReference(TextBlock.ForegroundProperty, hdrColor);
         HdrBadge.SetResourceReference(Border.BorderBrushProperty, hdrColor);
 
@@ -58,6 +58,21 @@ internal sealed partial class BarWindow : OverlayWindow
     }
 
     public void OpenSourceMenu() => Menus.Open(_main, SourceButton, "SourceMenu", Menus.Sources(_session), PlacementMode.Top);
+
+    /// <summary>Hebt den Knopf hervor, solange die Einstellungen offen sind.</summary>
+    public void ShowPanelOpen(bool open)
+    {
+        if (open)
+        {
+            SettingsButton.SetResourceReference(BackgroundProperty, "OpenFace");
+            SettingsButton.SetResourceReference(BorderBrushProperty, "OpenEdge");
+        }
+        else
+        {
+            SettingsButton.ClearValue(BackgroundProperty);
+            SettingsButton.ClearValue(BorderBrushProperty);
+        }
+    }
 
     public void FocusFirst() => Keyboard.Focus(SourceButton);
 

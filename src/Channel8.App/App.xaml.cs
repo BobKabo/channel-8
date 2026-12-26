@@ -43,8 +43,8 @@ internal sealed partial class App : Application
 
         var demo = DemoOptions.Parse(e.Args);
         _session = new Session(CreateEngine(demo), new SettingsStore(Path.Combine(Log.DataFolder, demo.Enabled ? "einstellungen-demo.json" : "einstellungen.json")));
-        Designs.Apply(_session.Settings.Design);
-        _session.Changed += () => Designs.Apply(_session.Settings.Design);
+        Designs.Apply(_session.Settings);
+        _session.Changed += () => Designs.Apply(_session.Settings);
         var updater = new Updater();
         if (!demo.Enabled)
         {
