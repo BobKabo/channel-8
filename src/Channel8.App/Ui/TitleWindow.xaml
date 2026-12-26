@@ -21,7 +21,7 @@
       </StackPanel>
       <!-- Hier zieht man das Fenster -->
       <DockPanel Background="Transparent" MouseLeftButtonDown="OnDrag">
-        <Path Width="18" Height="20" Margin="14,0,0,0" Stretch="Uniform" Fill="{DynamicResource Signal}" Data="{StaticResource Logo}" />
+        <Path Width="20" Height="20" Margin="12,0,0,0" Fill="{DynamicResource Signal}" Data="{StaticResource Logo}" />
         <TextBlock Margin="12,0" VerticalAlignment="Center" FontSize="13.5" TextTrimming="CharacterEllipsis"
                    AutomationProperties.AutomationId="TitleText"><Run Text="channel 8" /><Run x:Name="DeviceText" Foreground="{DynamicResource Muted}" /></TextBlock>
       </DockPanel>
