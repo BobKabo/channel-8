@@ -1,0 +1,80 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Privates Repo: Windows-Minuten zählen doppelt. Ein neuer Push bricht den alten Lauf ab.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-tests-${{ hashFiles('**/*.csproj') }}
+      - run: dotnet test tests/Channel8.Tests -c Release
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-win-${{ hashFiles('**/*.csproj') }}
+
+      - name: Bauen
+        run: dotnet publish src/Channel8.App -c Release -r win-x64 --self-contained -o publish
+
+      - name: Selbsttest
+        timeout-minutes: 2
+        run: |
+          $p = Start-Process publish/Channel8.exe -ArgumentList '--selbsttest' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Selbsttest: Exit-Code $($p.ExitCode)" }
+
+      - name: Oberfläche testen
+        timeout-minutes: 8
+        run: pwsh -File build/ui-testen.ps1 -Programm publish -Out artifacts
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Testergebnis
+          path: artifacts/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # upload-artifact packt selbst ein ZIP daraus
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Channel8-win-x64
+          path: publish/
+          retention-days: 30
+          if-no-files-found: error
