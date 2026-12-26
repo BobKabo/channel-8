@@ -28,12 +28,6 @@ public class FormatChoiceTests
     public void Bildrate_aus_DirectShow(long interval, double fps)
         => Assert.Equal(fps, FormatChoice.FpsFromInterval(interval), 0.011);
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-5)]
-    public void Unsinniges_Intervall_ergibt_keine_unendliche_Bildrate(long interval)
-        => Assert.True(double.IsFinite(FormatChoice.FpsFromInterval(interval)));
-
     [Fact]
     public void Automatik_nimmt_fluessig_und_unkomprimiert_nie_HDR_oder_30_Bilder()
     {

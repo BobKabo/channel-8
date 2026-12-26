@@ -151,6 +151,15 @@ public class ConnectionLogicTests
     }
 
     [Fact]
+    public void Kabel_ab_direkt_nach_einem_Neustart_laesst_die_Karte_nicht_offen()
+    {
+        // Karte läuft, Nutzer drückt „Neu suchen“ oder ändert ein Format und die Karte verschwindet im selben Moment
+        var w = new World().Run(5);
+        w.Logic.Restart(w.Now);
+        Assert.Equal(ConnectionAction.Close, w.Logic.Tick(w.Now + 0.1, false, w.Now));
+    }
+
+    [Fact]
     public void Konsole_aus_heisst_NoSignal_und_kommt_wieder()
     {
         var w = new World().Run(5);
@@ -161,7 +170,7 @@ public class ConnectionLogicTests
         w.Run(600);
         Assert.Equal([EngineState.NoSignal], w.States); // zehn Minuten ohne Flackern
         w.Signal = true;
-        w.Run(16);
+        w.Run(2);
         Assert.Equal(EngineState.Running, w.Logic.State);
     }
 

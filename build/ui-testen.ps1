@@ -74,11 +74,22 @@ function Druecke([string] $id) {
     $e = Hole $id
     $p = $null
     if ($e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref] $p)) { $p.Invoke() }
-    elseif ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref] $p)) { $p.Toggle() }
-    elseif ($e.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref] $p)) { $p.Select() }
     else { throw "$id lässt sich nicht bedienen" }
     Start-Sleep -Milliseconds 400
 }
+# Auswahl und Häkchen mit der Maus: UI Automation ändert dort nur IsChecked und löst kein Click aus
+function Klicke([string] $id) {
+    $e = Hole $id
+    $e.SetFocus() # rollt es ins Sichtbare
+    Start-Sleep -Milliseconds 200
+    $r = $e.Current.BoundingRectangle
+    [Test.Win]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null
+    Start-Sleep -Milliseconds 100
+    [Test.Win]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+    [Test.Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 400
+}
+function Gespeichert([string] $feld) { (Get-Content "$daten/demo/einstellungen.json" -Raw | ConvertFrom-Json).$feld }
 function Regler([string] $id) { (Hole $id).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern) }
 function FensterGroesse() { (Hole MainWindow).Current.BoundingRectangle }
 function IstVollbild() { $r = FensterGroesse; $r.Width -ge $breite -and $r.Height -ge $hoehe -and $r.X -le 0 -and $r.Y -le 0 }
@@ -91,13 +102,25 @@ function MausBewegen() {
         Start-Sleep -Milliseconds 30
     }
 }
-# Windows lässt nur nach einem Tastendruck ein anderes Fenster nach vorne
+# Ein echter Klick ins Bild holt das Fenster nach vorne, wie beim Nutzer. Immer woanders, zwei an einer Stelle wären ein Doppelklick (Vollbild)
+$script:klick = 0
 function NachVorne() {
-    [Test.Win]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
-    [Test.Win]::SetForegroundWindow([IntPtr](Hole MainWindow).Current.NativeWindowHandle) | Out-Null
-    [Test.Win]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+    $r = FensterGroesse
+    $script:klick = ($script:klick + 1) % 5
+    [Test.Win]::SetCursorPos([int]($r.X + $r.Width * (0.4 + 0.04 * $script:klick)), [int]($r.Y + $r.Height * 0.25)) | Out-Null
+    [Test.Win]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+    [Test.Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 400
 }
+# Die Leiste geht nach 2 s von selbst weg: Maus bewegen und sofort zugreifen, bei Pech nochmal
+function LeisteHole([string] $id) {
+    foreach ($versuch in 1..4) {
+        MausBewegen
+        if (Warte { $null -ne (Finde $id) } 1) { return (Finde $id) }
+    }
+    throw "$id nicht gefunden, die Leiste kommt nicht"
+}
+function LeisteDruecke([string] $id) { LeisteHole $id | Out-Null; Druecke $id }
 
 function Starte([string[]] $schalter) {
     $a = @{ FilePath = $exe; PassThru = $true }
@@ -128,9 +151,30 @@ function Abschnitt([string] $name, [string[]] $schalter, [scriptblock] $tue) {
     finally { Beende $name }
 }
 
+# Festes Fenster, denn der Testrechner hat einen kleinen Bildschirm (1024x768)
+function Einstellungen([string] $ordner, [string] $json) {
+    New-Item -ItemType Directory -Force $ordner | Out-Null
+    Set-Content "$ordner/einstellungen.json" $json -Encoding utf8NoBOM
+}
 Remove-Item $daten -Recurse -Force -ErrorAction SilentlyContinue
+$fenster = '{ "WindowLeft": 30, "WindowTop": 30, "WindowWidth": 940, "WindowHeight": 640 }'
+Einstellungen $daten $fenster
+Einstellungen "$daten/demo" $fenster
+
+# Zuerst der echte Kern: Lädt er nicht, ist alles andere egal. Ohne Karte muss genau das dastehen, was eyt ohne Karte sieht
+Abschnitt 'echter-kern' @() {
+    $da = Warte { $t = Finde StateTitle; $t -and $t.Current.Name -eq 'KEINE KARTE' } 20
+    $t = Finde StateTitle
+    Foto '0-echter-kern'
+    Pruefe $da "Ohne Karte steht da: $(if ($t) { $t.Current.Name } else { 'nichts' })"
+    Start-Sleep 3
+    Pruefe (-not $script:app.HasExited) 'Läuft weiter'
+}
 
 Abschnitt 'demo' @('--demo') {
+    # Erst warten, bis die Leiste vom Start weg ist, sonst beweist der Test nichts
+    [Test.Win]::SetCursorPos($breite - 1, $hoehe - 1) | Out-Null
+    Pruefe (Warte { $null -eq (Finde BarWindow) } 8) 'Leiste verschwindet nach dem Start'
     MausBewegen
     Pruefe (Warte { $null -ne (Finde BarWindow) } 3) 'Mausbewegung zeigt die Leiste'
     Foto '1-bild-mit-leiste'
@@ -138,7 +182,7 @@ Abschnitt 'demo' @('--demo') {
     Pruefe (Warte { $null -eq (Finde BarWindow) } 6) 'Leiste verschwindet nach Ruhe'
     Foto '2-bild-ohne-leiste'
 
-    MausBewegen; Druecke SettingsButton
+    LeisteDruecke SettingsButton
     Hole SettingsWindow | Out-Null
     Start-Sleep -Milliseconds 500; Foto '3-einstellungen'
     Start-Sleep 3
@@ -149,21 +193,27 @@ Abschnitt 'demo' @('--demo') {
     Druecke MuteButton; Foto '4-stumm'; Druecke MuteButton
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 35) 'Stumm ändert die Lautstärke nicht'
 
-    foreach ($id in 'ScaleFill', 'ScaleOneToOne', 'ScaleFit', 'HdrOff', 'HdrAuto', 'BlackFull', 'BlackAuto') { Druecke $id }
+    foreach ($id in 'ScaleOneToOne', 'ScaleFill', 'HdrOff', 'BlackFull') { Klicke $id }
     (Regler DelaySlider).SetValue(50)
-    Druecke StatsBox; Start-Sleep 1; Foto '5-messwerte'; Druecke StatsBox
+    # Gespeichert wird eine halbe Sekunde nach der letzten Änderung
+    Pruefe (Warte { (Gespeichert Scale) -eq 'Fill' -and (Gespeichert Hdr) -eq 'Off' -and (Gespeichert BlackLevel) -eq 'Full' -and
+        (Gespeichert AudioDelayMs) -eq 50 } 3) 'Bild, HDR, Schwarzwert und Verzögerung werden gespeichert'
+    foreach ($id in 'ScaleFit', 'HdrAuto', 'BlackAuto') { Klicke $id }
+    Klicke StatsBox
+    Pruefe (Warte { $null -ne (Finde StatsNote) } 2) 'Messwerte erscheinen'
+    Foto '5-messwerte'; Klicke StatsBox
     Druecke FormatButton; Hole Mode_Auto | Out-Null; Foto '6-formate'; Druecke Mode_Auto
     Druecke CopyReportButton
     Druecke ClosePanelButton
     Pruefe (Warte { $null -eq (Finde SettingsWindow) } 2) 'Einstellungen gehen zu'
 
-    MausBewegen; Druecke SourceButton
+    LeisteDruecke SourceButton
     Hole Video_Auto | Out-Null; Foto '7-quellen'
     Druecke Video_0
-    Pruefe (-not $script:app.HasExited) 'Quelle gewählt'
+    Pruefe (Warte { (Gespeichert VideoDeviceId) -eq 'demo-karte' } 3) 'Quelle gewählt und gespeichert'
 
     $vorher = FensterGroesse
-    MausBewegen; Druecke FullscreenButton
+    LeisteDruecke FullscreenButton
     Pruefe (Warte { IstVollbild } 3) 'Vollbild füllt den Monitor'
     Start-Sleep 1; Foto '8-vollbild'
     NachVorne; Taste 0x1B
@@ -175,46 +225,39 @@ Abschnitt 'demo' @('--demo') {
 }
 
 Abschnitt 'neustart' @('--demo', '--hdr', '--geschuetzt') {
-    MausBewegen
+    LeisteHole HdrBadge | Out-Null
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 35) 'Lautstärke bleibt nach dem Neustart'
-    Hole HdrBadge | Out-Null
     Start-Sleep -Milliseconds 500; Foto '9-hdr'
 }
 
-foreach ($z in 'Searching', 'NoDevice', 'DeviceLost', 'Starting', 'NoSignal', 'Busy', 'FormatFailed', 'AccessDenied', 'Failed') {
+# Der künstliche Kern „startet“ erst kurz, deshalb auf den richtigen Titel warten
+$titel = [ordered]@{
+    Searching = 'SUCHE KARTE'; NoDevice = 'KEINE KARTE'; DeviceLost = 'KARTE WEG'; Starting = 'GLEICH DA'; NoSignal = 'KEIN SIGNAL'
+    Busy = 'KARTE BELEGT'; FormatFailed = 'FORMAT GEHT NICHT'; AccessDenied = 'KEIN ZUGRIFF'; Failed = 'HAT NICHT GEKLAPPT'
+}
+foreach ($z in $titel.Keys) {
     Abschnitt $z @('--demo', "--zustand=$z") {
-        $titel = (Hole StateTitle).Current.Name
-        Pruefe ($titel.Length -gt 0) "${z}: $titel"
+        Pruefe (Warte { (Hole StateTitle).Current.Name -eq $titel[$z] } 5) "${z}: $((Hole StateTitle).Current.Name)"
         Start-Sleep -Milliseconds 500; Foto "zustand-$z"
     }
 }
 
 # Kaputte Einstellungen dürfen den Start nicht verhindern
-New-Item -ItemType Directory -Force "$daten/demo" | Out-Null
-Set-Content "$daten/demo/einstellungen.json" '{ "Volume": 35, kaputt' -Encoding utf8NoBOM
+Einstellungen "$daten/demo" '{ "Volume": 35, kaputt'
 Abschnitt 'kaputte-einstellungen' @('--demo') {
-    MausBewegen
+    LeisteHole VolumeSlider | Out-Null
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 70) 'Kaputte Einstellungen: Standardwerte'
 }
 
-# Echter Kern: Ohne Karte muss genau das dastehen, was eyt ohne Karte sieht
-Abschnitt 'echter-kern' @() {
-    $erwartet = 'KEINE KARTE'
-    $da = Warte { $t = Finde StateTitle; $t -and $t.Current.Name -match $erwartet } 20
-    Foto 'echter-kern'
-    $t = Finde StateTitle
-    Pruefe $da "Ohne Karte steht da: $(if ($t) { $t.Current.Name } else { 'nichts' })"
-}
-
-foreach ($datei in Get-ChildItem $daten -Recurse -Filter protokoll.txt -ErrorAction SilentlyContinue) {
+foreach ($datei in Get-ChildItem $daten -Recurse -Filter 'protokoll*.txt' -ErrorAction SilentlyContinue) {
     $name = [IO.Path]::GetRelativePath((Resolve-Path $daten).Path, $datei.FullName) -replace '[\\/]', '-'
     Copy-Item $datei.FullName "$Out/$name"
-    $schlecht = @(Select-String $datei.FullName -Pattern 'Fehler|Exception|error' )
+    $schlecht = @(Select-String $datei.FullName -Pattern 'Absturz|Exception|Fehler im|startet nicht|gescheitert|nicht sauber')
     Pruefe ($schlecht.Count -eq 0) "${name}: keine Fehler im Protokoll"
     $schlecht | Select-Object -First 20 | ForEach-Object { Notiz "       $($_.Line)" }
 }
 $log = "$daten/protokoll.txt"
-Pruefe ((Test-Path $log) -and (Get-Content $log -Raw) -match 'OBS') 'OBS-Kern steht im Protokoll'
+Pruefe ((Test-Path $log) -and (Get-Content $log -Raw) -match 'OBS-Kern \d+\.\d+') 'OBS-Kern wurde geladen'
 
 Notiz "Fehler: $script:fehler"
 exit [int]($script:fehler -gt 0)

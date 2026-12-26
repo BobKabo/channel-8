@@ -53,13 +53,25 @@ jobs:
       - name: Bauen
         run: dotnet publish src/Channel8.App -c Release -r win-x64 --self-contained -o publish
 
-      - name: Selbsttest
-        timeout-minutes: 2
+      # Nur das Fertige zwischenspeichern, nicht das große OBS-ZIP. Neue Version = neues Skript = neuer Schlüssel
+      - id: kern
+        uses: actions/cache@v6
+        with:
+          path: obs-kern
+          key: obs-kern-${{ hashFiles('build/obs-kern-holen.ps1', 'build/LIESMICH.txt', 'LICENSE') }}
+      - name: OBS-Kern holen
+        if: steps.kern.outputs.cache-hit != 'true'
         run: |
-          $p = Start-Process publish/Channel8.exe -ArgumentList '--selbsttest' -PassThru -Wait
-          if ($p.ExitCode -ne 0) { throw "Selbsttest: Exit-Code $($p.ExitCode)" }
+          New-Item -ItemType Directory -Force obs-kern | Out-Null
+          ./build/obs-kern-holen.ps1 -Ziel obs-kern
+      - name: OBS-Kern dazulegen
+        run: |
+          Copy-Item obs-kern/* publish -Recurse -Force
+          $liesmich = 'publish/LIESMICH.txt'
+          (Get-Content $liesmich -Raw) -replace 'Stand: [0-9a-f]{40}', "Stand: $env:GITHUB_SHA" | Set-Content $liesmich -Encoding utf8BOM -NoNewline
 
-      - name: Oberfläche testen
+      # Erst einmal mit echtem OBS-Kern starten (Selbsttest), dann die Oberfläche mit künstlicher Karte
+      - name: Selbsttest und Oberfläche
         timeout-minutes: 8
         run: pwsh -File build/ui-testen.ps1 -Programm publish -Out artifacts
 
