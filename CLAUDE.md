@@ -1,0 +1,23 @@
+# Channel 8
+
+Einfacher Windows-Viewer für die Capture Card von eyt: öffnen, Bild und Ton sind da. Ersetzt das OBS-Vollbild.
+Oberfläche und Kommentare auf Deutsch. Plan: https://claude.ai/artifact/LnGvTqD4Jdw8BEBxKkCFSm
+
+## Gerät
+AVerMedia Live Gamer ULTRA S (GC553Pro, USB 5 Gbit/s), Nintendo Switch 2, Windows 11. HDR nimmt die Karte nur bis 1080p60 oder 1440p30 auf (P010, Rec. 2100 PQ).
+Unkomprimiert passen 1080p120, 1440p60 (NV12). 1440p120 und 4K60 vermutlich nur als MJPEG. Monitor noch unbekannt.
+
+## Aufbau
+- `src/Channel8.Logic` (net10.0, unter Linux testbar): Schnittstelle `ICaptureEngine`, Einstellungen, reine Logik. Kein Windows, kein OBS.
+- `src/Channel8.App/Engine`: OBS-Kern über ObsKit.NET (Bild) und NAudio/WASAPI (Ton).
+- `src/Channel8.App/Ui`, `Theme`: Oberfläche in WPF. Kennt nur `ICaptureEngine`.
+- `tests/Channel8.Tests`: xunit für die Logik.
+- `build/`: Skripte, OBS-Kern wird beim Bauen geladen (feste Version, Prüfsumme), nie verändert.
+
+## Regeln
+- Lizenz GPL-2.0-only (OBS, ObsKit.NET). Kein Code aus Clippys `src/ClipManager*` übernehmen, dort fehlt eine Lizenz. Vorlage ist nur `src/ClippyRekorder` (GPL).
+- Nicht in Version 1: Virtual Cam, Aufnahme, Streaming, Szenen, Filter, Verstärkung über 100 %.
+- Bild nie durch WPF schicken. Über dem Bild liegt beim Spielen nichts, die Leiste ist ein eigenes deckendes Fenster und wird ganz versteckt.
+- Kein automatischer Wechsel auf eine Webcam. Esc beendet nie das Programm.
+- „Nicht geprüft“ zählt nie als bestanden. Ohne Capture Card sind Verzögerung, Treiber und HDR hier nicht prüfbar, das testet eyt.
+- Bauen unter Linux: `dotnet build src/Channel8.App`, Tests: `dotnet test tests/Channel8.Tests`.
