@@ -71,6 +71,16 @@ internal sealed partial class SettingsWindow : OverlayWindow
 
     private static T Chosen<T>(object button) => (T)((RadioButton)button).Tag;
 
+    /// <summary>Beim Durchgehen mit Tab etwas weiter rollen, sonst schneidet die Kante den Fokus-Rahmen und die Beschriftung ab.</summary>
+    private void OnBringIntoView(object sender, RequestBringIntoViewEventArgs e)
+    {
+        if (LastInput.IsKeyboard && e.TargetRect.IsEmpty && e.TargetObject is FrameworkElement element)
+        {
+            e.Handled = true;
+            element.BringIntoView(new Rect(0, -32, element.ActualWidth, element.ActualHeight + 44));
+        }
+    }
+
     private void OnClosePanel(object sender, RoutedEventArgs e) => _main.ClosePanel();
 
     private void OnFormat(object sender, RoutedEventArgs e) => Menus.Open(_main, FormatButton, "FormatMenu", Menus.Modes(_session));
