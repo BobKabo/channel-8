@@ -1,6 +1,6 @@
 namespace Channel8.Logic.Ui;
 
-/// <summary>Start ohne Karte: <c>--demo --zustand=NoSignal --hdr --geschuetzt</c>.</summary>
+/// <summary>Start ohne Karte: <c>--demo --zustand=NoSignal --hdr --geschuetzt</c>. <c>--hdr</c> heißt: Der Monitor zeigt HDR.</summary>
 public sealed record DemoOptions(bool Enabled, EngineState State, bool Hdr, bool MaybeProtected)
 {
     public static DemoOptions Parse(IReadOnlyList<string> args)

@@ -7,7 +7,7 @@ using Channel8.Logic.Ui;
 
 namespace Channel8.Ui;
 
-internal enum NotePlace { Top, TopLeft, Bottom }
+internal enum NotePlace { Top, Bottom, BottomLeft }
 
 /// <summary>Kleine Anzeige über dem Bild: Lautstärke, Hinweise, Messwerte.</summary>
 internal sealed class NoteWindow : OverlayWindow
@@ -66,8 +66,8 @@ internal sealed class NoteWindow : OverlayWindow
         var height = (int)Math.Ceiling(_frame.DesiredSize.Height * scale);
         var gap = (int)(Gap * scale);
         ShowAt(new(
-            _place == NotePlace.TopLeft ? area.X + gap : area.X + (area.Width - width) / 2,
-            _place == NotePlace.Bottom ? area.Bottom - height - gap : area.Y + gap,
+            _place == NotePlace.BottomLeft ? area.X + gap : area.X + (area.Width - width) / 2,
+            _place == NotePlace.Top ? area.Y + gap : area.Bottom - height - gap,
             width, height));
     }
 

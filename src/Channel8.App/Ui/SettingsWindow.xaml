@@ -39,8 +39,8 @@
           <Button x:Name="FormatButton" Style="{StaticResource Choice}" Click="OnFormat" AutomationProperties.AutomationId="FormatButton" />
           <TextBlock Style="{StaticResource Label}" Text="HDR" />
           <WrapPanel>
-            <RadioButton x:Name="HdrOff" Content="Aus" Tag="{x:Static logic:HdrMode.Off}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOff" />
-            <RadioButton x:Name="HdrOn" Content="An" Tag="{x:Static logic:HdrMode.On}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOn" />
+            <RadioButton x:Name="HdrOff" Content="Aus" Tag="{x:Static logic:HdrMode.Off}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOff" AutomationProperties.Name="HDR aus" />
+            <RadioButton x:Name="HdrOn" Content="An" Tag="{x:Static logic:HdrMode.On}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOn" AutomationProperties.Name="HDR an" />
           </WrapPanel>
           <TextBlock Style="{StaticResource Small}" Text="Nur einschalten, wenn die Konsole HDR ausgibt, sonst stimmen die Farben nicht. Die Karte schafft HDR bis 1080p60 oder 1440p30." />
           <TextBlock Style="{StaticResource Label}" Text="Bildgröße" />

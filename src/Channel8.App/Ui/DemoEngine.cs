@@ -69,11 +69,11 @@ internal sealed class DemoEngine : ICaptureEngine
     {
         var (before, known) = (_settings, Status.State == _options.State);
         _settings = settings;
-        if (before.VideoDeviceId != settings.VideoDeviceId || before.Mode != settings.Mode)
+        if (before.VideoDeviceId != settings.VideoDeviceId || before.Mode != settings.Mode || before.Hdr != settings.Hdr)
         {
             Retry();
         }
-        else if (known && (before.AudioInputId != settings.AudioInputId || before.Hdr != settings.Hdr))
+        else if (known && before.AudioInputId != settings.AudioInputId)
         {
             Show(_options.State);
         }
@@ -101,11 +101,11 @@ internal sealed class DemoEngine : ICaptureEngine
     {
         var device = VideoDevices.FirstOrDefault(d => d.Id == _settings.VideoDeviceId) ?? Card;
         var running = state == EngineState.Running;
-        var mode = _settings.Mode ?? Modes[_options.Hdr ? 2 : 0];
-        var hdr = running && _options.Hdr && _settings.Hdr == HdrMode.On;
+        var mode = FormatChoice.Pick(Modes, _settings.Mode, _settings.Hdr)!;
+        var hdr = running && mode.IsHdr;
         var audio = _settings.AudioInputId is { } id ? AudioInputs.FirstOrDefault(a => a.Id == id) : CardAudio;
         Status = new(state, state is EngineState.Searching or EngineState.NoDevice ? null : device.Name, mode,
-            hdr, hdr, running && audio is not null, audio?.Name)
+            hdr, _options.Hdr, running && audio is not null, audio?.Name)
         {
             MaybeProtected = running && _options.MaybeProtected,
         };
