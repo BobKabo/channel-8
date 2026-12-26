@@ -1,0 +1,28 @@
+CHANNEL 8
+
+Zeigt Bild und Ton der Capture Card, ohne dass OBS installiert ist.
+
+Kein Bild? OBS, RECentral und andere Programme schließen, die Karte kann nur eins zur Zeit benutzen.
+Zugriff verweigert? Windows-Einstellungen, Datenschutz und Sicherheit, Kamera: "Desktop-Apps den Zugriff erlauben" einschalten.
+Kein Ton? Dasselbe unter "Mikrofon", denn der Ton der Karte zählt in Windows als Aufnahmegerät.
+Bleibt das Bild bei Spielen oder Filmen schwarz, ist es vielleicht kopiergeschützt (HDCP). Das lässt sich hier nicht umgehen.
+
+Protokoll und Einstellungen: %LocalAppData%\Channel8
+
+LIZENZEN
+Channel 8 steht unter der GNU GPL Version 2 (Datei LICENSE.txt in diesem Ordner). Ohne jede Gewährleistung.
+Quelltext: https://github.com/BobKabo/channel-8
+Stand: @COMMIT@
+
+Unverändert mitgeliefert werden Teile von OBS Studio @OBS@ (GPL-2.0-or-later), darunter libdshowcapture (LGPL-2.1-or-later):
+https://github.com/obsproject/obs-studio/tree/@OBS@
+https://github.com/obsproject/libdshowcapture
+
+Dazu gehören FFmpeg, x264, librist, srt und zlib in der Fassung von OBS. Quelltexte und Bauanleitung:
+https://github.com/obsproject/obs-deps
+
+ObsKit.NET 1.7.0 (GPL-2.0-only): https://github.com/Segergren/ObsKit.NET
+NAudio 3.3.0 (MIT): https://github.com/naudio/NAudio
+
+Außerdem drin: die .NET-Laufzeit (MIT, https://github.com/dotnet), die Visual-C++-Laufzeit von Microsoft
+und die Schrift JetBrains Mono (SIL Open Font License 1.1, https://github.com/JetBrains/JetBrainsMono).
