@@ -46,7 +46,6 @@ internal sealed partial class MainWindow : Window
         Picture.Pressed += FocusPicture;
         Picture.DoublePressed += ToggleFullscreen;
         Picture.Wheel += HandleWheel;
-        Picture.PictureResized += session.Engine.Resize;
         _tick.Tick += (_, _) => OnTick();
         _stats.Tick += (_, _) => ShowStats();
         _displayChanged.Tick += (_, _) => OnDisplayChanged();
@@ -162,7 +161,7 @@ internal sealed partial class MainWindow : Window
             return;
         }
 
-        var byKeyboard = InputManager.Current.MostRecentInputDevice is KeyboardDevice;
+        var byKeyboard = LastInput.IsKeyboard;
         _visibility.SetHold(BarHold.Panel, true, Now);
         o.Settings.Refresh();
         UpdateChrome();
@@ -180,7 +179,7 @@ internal sealed partial class MainWindow : Window
             return;
         }
 
-        var byKeyboard = o.Settings.IsKeyboardFocusWithin && InputManager.Current.MostRecentInputDevice is KeyboardDevice;
+        var byKeyboard = o.Settings.IsKeyboardFocusWithin && LastInput.IsKeyboard;
         _visibility.SetHold(BarHold.Panel, false, Now);
         UpdateChrome();
         if (byKeyboard)
@@ -226,6 +225,12 @@ internal sealed partial class MainWindow : Window
             Log.Write($"Zwischenablage belegt: {ex.Message}");
             return false;
         }
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        Refresh();
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -285,6 +290,7 @@ internal sealed partial class MainWindow : Window
         Picture.SetPicture(_session.Settings.Scale, null);
         var (width, height) = Picture.PictureSize;
         _session.Engine.Attach(Picture.Picture, width, height);
+        Picture.PictureResized += _session.Engine.Resize;
         ReportMonitor(always: true);
         _session.Engine.Start(_session.Settings);
 
@@ -346,10 +352,10 @@ internal sealed partial class MainWindow : Window
         // Mit dem Controller in der Hand bewegt niemand die Maus: Windows würde sonst den Bildschirm ausschalten
         _ = Native.SetThreadExecutionState(Native.ES_CONTINUOUS | (playing ? Native.ES_SYSTEM | Native.ES_DISPLAY : 0));
 
-        if (playing && !_session.Settings.HintShown)
+        if (playing && !status.MaybeProtected && !_session.Settings.HintShown)
         {
             _session.Change(_session.Settings with { HintShown = true }, apply: false);
-            o.Hint.Open("Maus bewegen zeigt die Leiste. Mausrad regelt den Ton. F11 ist Vollbild.", NoteArea(), TimeSpan.FromSeconds(5));
+            o.Hint.Open("Maus bewegen: Leiste · Mausrad: Ton · F11: Vollbild", NoteArea(), TimeSpan.FromSeconds(5));
         }
 
         if (playing && status.MaybeProtected)
@@ -376,8 +382,8 @@ internal sealed partial class MainWindow : Window
     {
         var s = _session.Engine.GetStats();
         _overlays?.Stats.Open($"""
-            Bilder von der Karte  {s.FramesPerSecond:0.0} je s
-            Bilder gezeichnet     {s.RenderFps:0.0} je s
+            Bilder von der Karte  {s.FramesPerSecond:0.0} fps
+            Bilder gezeichnet     {s.RenderFps:0.0} fps
             Zu spät               {s.LaggedFrames}
             Bildabstand (99 %)    {s.FrameGapP99Ms:0.0} ms
             Tonpuffer             {s.AudioBufferMs:0} ms
@@ -480,7 +486,8 @@ internal sealed partial class MainWindow : Window
     private PixelRect NoteArea()
     {
         var (area, scale) = (Native.ClientRect(_handle), Native.Scale(_handle));
-        return area with { Y = area.Y + (int)(TitleHeight * scale), Height = area.Height - (int)((TitleHeight + BarHeight) * scale) };
+        var panel = _visibility.Hold.HasFlag(BarHold.Panel) ? (int)(PanelWidth * scale) : 0;
+        return new(area.X, area.Y + (int)(TitleHeight * scale), area.Width - panel, area.Height - (int)((TitleHeight + BarHeight) * scale));
     }
 
     private void OnEscape()

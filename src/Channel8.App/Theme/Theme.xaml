@@ -82,6 +82,8 @@
   </ControlTemplate>
 
   <Style x:Key="Block" TargetType="ButtonBase">
+    <!-- Tooltips nur bei der Maus: Nach einem beim Tastaturfokus standen unter Wine alle Zeitgeber still -->
+    <Setter Property="ToolTipService.ShowsToolTipOnKeyboardFocus" Value="False" />
     <Setter Property="Template" Value="{StaticResource BlockTemplate}" />
     <Setter Property="Background" Value="{StaticResource Face}" />
     <Setter Property="BorderBrush" Value="{StaticResource Edge}" />

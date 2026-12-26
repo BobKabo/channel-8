@@ -152,7 +152,7 @@ internal sealed partial class MainWindow
         if (IsFullscreen)
         {
             // Win+Umschalt+Pfeil hat das Fenster auf einen anderen Monitor geschoben: dort wieder ganz ausfüllen
-            if (Native.WindowRect(_handle) != Monitors.Of(_handle).Bounds)
+            if (Monitors.HandleOf(_handle) != _monitor)
             {
                 Dispatcher.BeginInvoke(CoverAgain);
             }

@@ -2,14 +2,14 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Channel8.Ui" xmlns:theme="clr-namespace:Channel8.Theme"
-        Title="Channel 8" Width="1280" Height="720" MinWidth="680" MinHeight="420" WindowStartupLocation="CenterScreen"
+        Title="Channel 8" Width="1280" Height="720" MinWidth="760" MinHeight="420" WindowStartupLocation="CenterScreen"
         Background="Black" Foreground="{StaticResource Text}" FontFamily="{StaticResource Mono}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AutomationProperties.AutomationId="MainWindow">
   <Grid x:Name="Root" Focusable="True" FocusVisualStyle="{x:Null}">
     <ui:Stage x:Name="Picture" Visibility="Hidden" AutomationProperties.AutomationId="Picture" AutomationProperties.Name="Bild der Karte" />
 
     <!-- Statt des Bildes: was los ist und was zu tun ist -->
-    <Grid x:Name="StateView" AutomationProperties.AutomationId="StateView">
+    <Grid x:Name="StateView">
       <Grid.Background>
         <RadialGradientBrush GradientOrigin="0.22,0" Center="0.22,0" RadiusX="0.75" RadiusY="0.95">
           <GradientStop Color="#2B360D" Offset="0" />

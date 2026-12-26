@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using Channel8.Ui;
 
 namespace Channel8.Theme;
 
@@ -90,7 +91,7 @@ internal sealed class SegmentSlider : Slider
     }
 }
 
-/// <summary>Vier Ecken wie im Sucher einer Kamera, als Tastatur-Fokus.</summary>
+/// <summary>Vier Ecken wie im Sucher einer Kamera, als Tastatur-Fokus. Nach einem Mausklick bleiben sie weg.</summary>
 internal sealed class CornerBrackets : FrameworkElement
 {
     private const double Thickness = 3;
@@ -103,6 +104,11 @@ internal sealed class CornerBrackets : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        if (!LastInput.IsKeyboard)
+        {
+            return;
+        }
+
         var pen = new Pen(Stroke, Thickness);
         pen.Freeze();
         var (right, bottom) = (ActualWidth - Thickness / 2, ActualHeight - Thickness / 2);

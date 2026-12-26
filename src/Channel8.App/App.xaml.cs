@@ -26,8 +26,11 @@ internal sealed partial class App : Application
             // Sonst darf sich das andere Fenster nicht nach vorne holen
             Native.AllowSetForegroundWindow(-1);
             _showEvent.Set();
-            Shutdown();
-            return;
+            if (!EndsSoon(_instance))
+            {
+                Shutdown();
+                return;
+            }
         }
 
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("de-DE");
@@ -35,12 +38,12 @@ internal sealed partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Log.Write($"Absturz: {a.ExceptionObject}");
         TaskScheduler.UnobservedTaskException += (_, a) => Log.Write($"Fehler im Hintergrund: {a.Exception}");
 
-        var demo = DemoOptions.Parse(e.Args);
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Channel8");
-        folder = demo.Enabled ? Path.Combine(folder, "demo") : folder;
         Log.Start(folder);
+        LastInput.Watch();
 
-        _session = new Session(CreateEngine(demo), new SettingsStore(Path.Combine(folder, "einstellungen.json")));
+        var demo = DemoOptions.Parse(e.Args);
+        _session = new Session(CreateEngine(demo), new SettingsStore(Path.Combine(folder, demo.Enabled ? "einstellungen-demo.json" : "einstellungen.json")));
         var window = new MainWindow(_session);
         MainWindow = window;
         ThreadPool.RegisterWaitForSingleObject(_showEvent, (_, _) => Dispatcher.BeginInvoke(window.BringToFront), null, -1, false);
@@ -52,6 +55,19 @@ internal sealed partial class App : Application
     {
         _session?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>Wer zumacht und gleich wieder öffnet, trifft noch auf das alte Programm, das gerade aufräumt.</summary>
+    private static bool EndsSoon(Mutex instance)
+    {
+        try
+        {
+            return instance.WaitOne(TimeSpan.FromSeconds(5));
+        }
+        catch (AbandonedMutexException)
+        {
+            return true;
+        }
     }
 
     /// <summary>Die einzige Stelle, an der die Oberfläche den echten Kern kennt.</summary>
