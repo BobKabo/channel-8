@@ -25,5 +25,5 @@ ObsKit.NET 1.7.0 (GPL-2.0-only): https://github.com/Segergren/ObsKit.NET
 NAudio 3.3.0 (MIT): https://github.com/naudio/NAudio
 
 Außerdem drin: die .NET-Laufzeit (MIT, https://github.com/dotnet), die Visual-C++-Laufzeit von Microsoft
-und die Schrift JetBrains Mono (SIL Open Font License 1.1, https://github.com/JetBrains/JetBrainsMono),
+die Schrift JetBrains Mono (SIL Open Font License 1.1, https://github.com/JetBrains/JetBrainsMono),
 und die Schrift Nozzle, die nicht unter der GPL steht. Sie darf nur mit Erlaubnis ihres Urhebers weitergegeben werden.
