@@ -43,6 +43,7 @@ public sealed class CaptureEngine : ICaptureEngine
     private VideoDevice? _device;
     private VideoMode? _mode;
     private bool _sourceHasAudio;
+    private bool _sourceAudioBroken;
     private volatile int _opening; // Zählt jedes Öffnen, damit späte Protokollzeilen nicht das nächste treffen
 
     private volatile EngineStatus _status = new(EngineState.Searching);
@@ -113,7 +114,7 @@ public sealed class CaptureEngine : ICaptureEngine
             _settings = settings;
             if (NeedsReopen(old, settings))
             {
-                _brokenModes.Clear();
+                ForgetFailures();
                 _connection.Restart(ObsCore.Now);
             }
         });
@@ -121,7 +122,7 @@ public sealed class CaptureEngine : ICaptureEngine
 
     public void Retry() => Post(() =>
     {
-        _brokenModes.Clear();
+        ForgetFailures();
         _connection.Restart(ObsCore.Now);
         _nextScan = _nextAudioTry = 0;
         if (_started)
@@ -381,6 +382,8 @@ public sealed class CaptureEngine : ICaptureEngine
 
             if (device != _device || _modes.Count == 0)
             {
+                // Nur bei einer anderen Karte: Sind die Formate nicht lesbar, kommt das hier bei jedem Versuch
+                _sourceAudioBroken &= device == _device;
                 _device = device;
                 _brokenModes.Clear();
                 _modes = ObsCore.ReadModes(device.Id);
@@ -388,7 +391,7 @@ public sealed class CaptureEngine : ICaptureEngine
             }
 
             _mode = FormatChoice.Pick(_modes, _settings.Mode, _settings.Hdr, _brokenModes);
-            _sourceHasAudio = _settings.AudioInputId is null && FindInput() is null;
+            _sourceHasAudio = !_sourceAudioBroken && _settings.AudioInputId is null && FindInput() is null;
             Log.Write($"Öffne {device.Name}: {Describe(_mode)}{(_sourceHasAudio ? ", Ton über DirectShow" : "")}");
             _obs!.SetVideo(_mode, _refreshRate);
             _opening++;
@@ -400,6 +403,13 @@ public sealed class CaptureEngine : ICaptureEngine
             CloseCard();
             _connection.Fail(ObsCore.Now, EngineState.Failed, ex.Message);
         }
+    }
+
+    /// <summary>Beim nächsten Öffnen wieder alles versuchen.</summary>
+    private void ForgetFailures()
+    {
+        _brokenModes.Clear();
+        _sourceAudioBroken = false;
     }
 
     private void CloseCard()
@@ -436,8 +446,16 @@ public sealed class CaptureEngine : ICaptureEngine
             return;
         }
 
+        // OBS öffnet Bild und Ton zusammen: Scheitert der Ton, gäbe es auch kein Bild. Deshalb einmal ohne Ton versuchen
+        if (failure != EngineState.FormatFailed && _sourceHasAudio)
+        {
+            _sourceAudioBroken = true;
+            OpenCard(_device!);
+            return;
+        }
+
         // Geht auch die Vorgabe nicht, liegt es nicht am Format. Sonst liefe die Karte nachher bis zum Neustart in der Vorgabe statt im besten
-        _brokenModes.Clear();
+        ForgetFailures();
         CloseCard();
         _connection.Fail(ObsCore.Now, failure, message.Trim());
     }
@@ -541,6 +559,7 @@ public sealed class CaptureEngine : ICaptureEngine
         if (state == EngineState.DeviceLost)
         {
             _modes = [];
+            ForgetFailures();
         }
 
         Publish(new EngineStatus(state, state == EngineState.NoDevice ? null : _device?.Name ?? _settings.VideoDeviceName, open ? _mode : null,
