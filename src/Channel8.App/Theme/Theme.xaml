@@ -223,6 +223,7 @@
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="MaxHeight" Value="560" />
+    <Setter Property="MaxWidth" Value="480" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
@@ -244,7 +245,14 @@
             <DockPanel>
               <Path x:Name="Tick" Data="M1,6 L5,10 L11,2" Width="22" Stroke="{StaticResource Signal}" StrokeThickness="2"
                     VerticalAlignment="Center" Visibility="Hidden" />
-              <ContentPresenter ContentSource="Header" />
+              <!-- Umbrechen statt kürzen: Lange Gerätenamen unterscheiden sich oft erst am Ende -->
+              <ContentPresenter ContentSource="Header">
+                <ContentPresenter.Resources>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                  </Style>
+                </ContentPresenter.Resources>
+              </ContentPresenter>
             </DockPanel>
           </Border>
           <ControlTemplate.Triggers>
