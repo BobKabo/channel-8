@@ -116,6 +116,12 @@ public class PrivacyFilterTests
         Assert.Contains("vid_07ca&pid_2553", clean);
     }
 
+    [Theory]
+    [InlineData(@"C:\Users\jo\AppData")]
+    [InlineData("C:/Users/jo/AppData")]
+    public void Kurzer_Name_steht_auch_nicht_im_Pfad(string text)
+        => Assert.Equal("%UserProfile%", PrivacyFilter.Clean(text, @"C:\Users\jo", "jo")[..13]);
+
     [Fact]
     public void Kurzer_Name_zerstoert_keine_anderen_Woerter()
         => Assert.Contains("Format", PrivacyFilter.Clean("Format NV12", @"C:\Users\or", "or"));

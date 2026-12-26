@@ -11,6 +11,7 @@ public class VolumeCurveTests
         Assert.Equal(1f, VolumeCurve.Gain(100, false), 1e-6f);
         for (int v = 1; v <= 100; v++) Assert.True(VolumeCurve.Gain(v, false) > VolumeCurve.Gain(v - 1, false));
         Assert.Equal(0f, VolumeCurve.Gain(100, true));
+        Assert.Equal(0.25f, VolumeCurve.Gain(50, false), 1e-6f); // −12 dB
     }
 
     [Theory]

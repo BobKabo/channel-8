@@ -13,7 +13,11 @@ $bilder = "$Out/bilder"
 New-Item -ItemType Directory -Force $bilder | Out-Null
 $Out = (Resolve-Path $Out).Path
 $bilder = (Resolve-Path $bilder).Path
-$exe = (Resolve-Path "$Programm/Channel8.exe").Path
+# Leerzeichen und Umlaute im Pfad wie auf vielen PCs. Außerdem liegt so nur das im Ordner, was auch im ZIP ist
+$programmkopie = "$Out/../Channel 8 Prüfung äöüß"
+Remove-Item $programmkopie -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item $Programm $programmkopie -Recurse
+$exe = (Resolve-Path "$programmkopie/Channel8.exe").Path
 $daten = "$env:LOCALAPPDATA/Channel8"
 $echteDatei = "$daten/einstellungen.json"
 $demoDatei = "$daten/einstellungen-demo.json" # wie in App.xaml.cs
@@ -35,7 +39,8 @@ Add-Type -Namespace Test -Name Win -MemberDefinition @'
 [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int x, int y, int data, System.UIntPtr extra);
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
-[DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr window);
+[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr window, int command);
+[DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr window);
 '@
 $breite = [Test.Win]::GetSystemMetrics(0)
 $hoehe = [Test.Win]::GetSystemMetrics(1)
@@ -143,25 +148,27 @@ function Starte([string[]] $schalter) {
     $null = $script:app.Handle # sonst fehlt später der Exit-Code
     $uhr = [Diagnostics.Stopwatch]::StartNew()
     $da = Warte { $null -ne (Finde MainWindow) } 20
-    Pruefe $da "Fenster da nach $([int]$uhr.ElapsedMilliseconds) ms ($schalter)"
+    $ms = [int]$uhr.ElapsedMilliseconds
+    Pruefe ($da -and $ms -le 5000) "Fenster da nach $ms ms, erlaubt 5000 ($schalter)" # länger gewartet wird nur, um langsam von kaputt zu trennen
     if (-not $da) { throw "kein Fenster$(if ($script:app.HasExited) { ', Programm endete mit {0} (0x{0:X8})' -f $script:app.ExitCode })" }
     NachVorne
 }
 function Beende([string] $was) {
     if (-not $script:app) { return } # ließ sich nicht starten, der Fehler steht schon da
+    $uhr = [Diagnostics.Stopwatch]::StartNew()
     if (-not $script:app.HasExited) {
         try { (Hole MainWindow).GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() }
         catch { Notiz "       Schließen: $($_.Exception.Message)" }
     }
-    $uhr = [Diagnostics.Stopwatch]::StartNew()
     $zu = $script:app.WaitForExit(10000)
-    Pruefe $zu "${was}: Programm ist nach dem Schließen weg ($($uhr.ElapsedMilliseconds) ms)"
+    $ms = $uhr.ElapsedMilliseconds
+    Pruefe ($zu -and $ms -le 5000) "${was}: Programm ist nach dem Schließen weg ($ms ms, erlaubt 5000)"
     if ($zu) { Pruefe ($script:app.ExitCode -eq 0) "${was}: Exit-Code $($script:app.ExitCode)" }
     else { $script:app.Kill(); $script:app.WaitForExit() }
 }
 # Jeder Start beginnt ein neues Protokoll und nur das davor bleibt liegen, deshalb gleich sichern
 function PruefeProtokoll([string] $was) {
-    if (-not (Test-Path "$daten/protokoll.txt")) { return }
+    if (-not (Test-Path "$daten/protokoll.txt")) { Pruefe $false "${was}: Protokoll fehlt"; return }
     $kopie = "$Out/protokoll-$was.txt"
     Move-Item "$daten/protokoll.txt" $kopie -Force
     $schlecht = @(Select-String $kopie -Pattern 'Absturz|Exception|Fehler im|startet nicht|gescheitert|nicht sauber')
@@ -197,13 +204,14 @@ Abschnitt 'echter-kern' @() {
     $geladen = @{}
     foreach ($m in $script:app.Modules) { $geladen[$m.ModuleName] = $m.FileName }
     $ordner = Split-Path $exe
-    foreach ($dll in 'obs.dll', 'libobs-d3d11.dll', 'win-dshow.dll', 'avcodec-62.dll', 'w32-pthreads.dll') {
+    foreach ($dll in 'obs.dll', 'libobs-d3d11.dll', 'win-dshow.dll', 'avcodec-62.dll', 'w32-pthreads.dll',
+        'libobs-winrt.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
         Pruefe ("$($geladen[$dll])" -like "$ordner\*") "$dll geladen: $($geladen[$dll])"
     }
-    foreach ($dll in 'libobs-winrt.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') { Notiz "       ${dll}: $($geladen[$dll])" }
 }
 $log = "$Out/protokoll-echter-kern.txt"
 Pruefe ((Test-Path $log) -and (Get-Content $log -Raw) -match 'OBS-Kern \d+\.\d+') 'OBS-Kern wurde geladen'
+Pruefe ((Test-Path $log) -and -not (Select-String $log -SimpleMatch $env:USERNAME, $env:USERPROFILE)) 'Kein Benutzername im Protokoll'
 
 Abschnitt 'demo' @('--demo') {
     # Erst warten, bis die Leiste vom Start weg ist, sonst beweist der Test nichts
@@ -224,8 +232,10 @@ Abschnitt 'demo' @('--demo') {
 
     (Regler VolumeSlider).SetValue(35)
     Pruefe (Warte { (Hole VolumeText).Current.Name -match '35' } 2) "Lautstärke steht auf $((Hole VolumeText).Current.Name)"
-    Druecke MuteButton; Foto '4-stumm'; Druecke MuteButton
-    Pruefe ([int](Regler VolumeSlider).Current.Value -eq 35) 'Stumm ändert die Lautstärke nicht'
+    Druecke MuteButton
+    Pruefe (Warte { (Hole VolumeText).Current.Name -eq 'stumm' -and (Gespeichert Muted) -eq $true } 3) 'Stumm wirkt und wird gespeichert'
+    Foto '4-stumm'; Druecke MuteButton
+    Pruefe ((Warte { (Hole VolumeText).Current.Name -match '35' } 2) -and [int](Regler VolumeSlider).Current.Value -eq 35) 'Stumm ändert die Lautstärke nicht'
 
     foreach ($id in 'ScaleOneToOne', 'ScaleFill', 'HdrOn', 'BlackFull') { Klicke $id }
     (Regler DelaySlider).SetValue(50)
@@ -237,7 +247,9 @@ Abschnitt 'demo' @('--demo') {
     Pruefe (Warte { $null -ne (Finde StatsNote) } 2) 'Messwerte erscheinen'
     Foto '5-messwerte'; Klicke StatsBox
     Druecke FormatButton; Hole Mode_Auto | Out-Null; Foto '6-formate'; Druecke Mode_Auto
+    Set-Clipboard 'noch nichts'
     Druecke CopyReportButton
+    Pruefe (Warte { (Get-Clipboard -Raw) -like 'Channel 8*Zustand:*' } 2) 'Bericht liegt in der Zwischenablage'
     Druecke ClosePanelButton
     Pruefe (Warte { $null -eq (Finde SettingsWindow) } 2) 'Einstellungen gehen zu'
 
@@ -253,19 +265,35 @@ Abschnitt 'demo' @('--demo') {
     NachVorne; Taste 0x1B
     Pruefe (Warte { -not (IstVollbild) } 3) 'Esc verlässt das Vollbild'
     $nachher = FensterGroesse
-    Pruefe ([math]::Abs($vorher.Width - $nachher.Width) -le 2 -and [math]::Abs($vorher.X - $nachher.X) -le 2) "Fenster hat die alte Größe: $vorher / $nachher"
+    Pruefe ([math]::Abs($vorher.Width - $nachher.Width) -le 2 -and [math]::Abs($vorher.Height - $nachher.Height) -le 2 -and
+        [math]::Abs($vorher.X - $nachher.X) -le 2 -and [math]::Abs($vorher.Y - $nachher.Y) -le 2) "Fenster hat die alte Größe: $vorher / $nachher"
     Taste 0x1B; Taste 0x1B; Start-Sleep 1
     Pruefe (-not $script:app.HasExited) 'Esc beendet das Programm nicht'
 }
 
 Abschnitt 'neustart' @('--demo', '--hdr', '--geschuetzt') {
     LeisteHole HdrBadge | Out-Null
+    Pruefe (Warte { $null -ne (Finde ProtectedNote) } 3) 'Hinweis zum Kopierschutz erscheint'
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 35) 'Lautstärke bleibt nach dem Neustart'
     Start-Sleep -Milliseconds 500; Foto '9-hdr'
 
     LeisteDruecke SettingsButton
     Klicke HdrOff
-    Pruefe (Warte { (Gespeichert Hdr) -eq 'Off' -and $null -eq (Finde HdrBadge) } 3) 'HDR aus: Abzeichen weg und gespeichert'
+    Pruefe (Warte { (Gespeichert Hdr) -eq 'Off' -and $null -ne (Finde BarWindow) -and $null -eq (Finde HdrBadge) } 3) 'HDR aus: Abzeichen weg und gespeichert'
+}
+
+Abschnitt 'zweiter-start' @('--demo') {
+    $fensterNr = [IntPtr] (Hole MainWindow).Current.NativeWindowHandle
+    [Test.Win]::ShowWindow($fensterNr, 6) | Out-Null # minimieren
+    Pruefe (Warte { [Test.Win]::IsIconic($fensterNr) } 3) 'Fenster ist minimiert'
+    $zweites = Start-Process $exe '--demo' -PassThru
+    $null = $zweites.Handle
+    # Es wartet bis zu 5 s, ob das erste gerade zugeht
+    $zu = $zweites.WaitForExit(10000)
+    Pruefe ($zu -and $zweites.ExitCode -eq 0) 'Zweiter Start beendet sich von selbst'
+    if (-not $zu) { $zweites.Kill() }
+    Pruefe (Warte { -not [Test.Win]::IsIconic($fensterNr) } 3) 'Zweiter Start holt das vorhandene Fenster zurück'
+    Pruefe (-not $script:app.HasExited) 'Das erste Programm läuft weiter'
 }
 
 # Der künstliche Kern „startet“ erst kurz, deshalb auf den richtigen Titel warten
@@ -287,5 +315,6 @@ Abschnitt 'kaputte-einstellungen' @('--demo') {
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 70) 'Kaputte Einstellungen: Standardwerte'
 }
 
+Remove-Item $programmkopie -Recurse -Force -ErrorAction SilentlyContinue
 Notiz "Fehler: $script:fehler"
 exit [int]($script:fehler -gt 0)
