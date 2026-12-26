@@ -28,6 +28,8 @@ public sealed record AppSettings
     /// <summary>Ton später abspielen, 0 bis 200 ms.</summary>
     public int AudioDelayMs { get; init; }
 
+    public Design Design { get; init; } = Design.Eyt;
+
     public bool StartFullscreen { get; init; }
 
     /// <summary>Gerätename des Monitors, null = der, auf dem das Fenster liegt.</summary>

@@ -91,21 +91,33 @@ internal sealed class SegmentSlider : Slider
     }
 }
 
-/// <summary>Vier Ecken wie im Sucher einer Kamera, als Tastatur-Fokus. Nach einem Mausklick bleiben sie weg.</summary>
-internal sealed class CornerBrackets : FrameworkElement
+/// <summary>Tastatur-Fokus: vier Ecken wie im Sucher einer Kamera oder ein runder Rahmen. Nach einem Mausklick bleibt er weg.</summary>
+internal sealed class FocusFrame : FrameworkElement
 {
     private const double Thickness = 3;
     private const double Arm = 10;
 
     public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(CornerBrackets), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        nameof(Stroke), typeof(Brush), typeof(FocusFrame), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty RadiusProperty = DependencyProperty.Register(
+        nameof(Radius), typeof(double), typeof(FocusFrame), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public Brush? Stroke { get => (Brush?)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
+
+    /// <summary>0 = Eck-Klammern.</summary>
+    public double Radius { get => (double)GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
 
     protected override void OnRender(DrawingContext dc)
     {
         if (!LastInput.IsKeyboard)
         {
+            return;
+        }
+
+        if (Radius > 0)
+        {
+            dc.DrawRoundedRectangle(null, new Pen(Stroke, 2), new Rect(1, 1, Math.Max(0, ActualWidth - 2), Math.Max(0, ActualHeight - 2)), Radius, Radius);
             return;
         }
 
@@ -130,6 +142,24 @@ internal sealed class CornerBrackets : FrameworkElement
             angle.Freeze();
             dc.DrawGeometry(null, pen, angle);
         }
+    }
+}
+
+/// <summary>Überschrift, die je nach Design groß geschrieben wird.</summary>
+internal sealed class Headline : TextBlock
+{
+    public static readonly DependencyProperty CaptionProperty = DependencyProperty.Register(
+        nameof(Caption), typeof(string), typeof(Headline), new PropertyMetadata("", OnChanged));
+    public static readonly DependencyProperty UppercaseProperty = DependencyProperty.Register(
+        nameof(Uppercase), typeof(bool), typeof(Headline), new PropertyMetadata(false, OnChanged));
+
+    public string Caption { get => (string)GetValue(CaptionProperty); set => SetValue(CaptionProperty, value); }
+    public bool Uppercase { get => (bool)GetValue(UppercaseProperty); set => SetValue(UppercaseProperty, value); }
+
+    private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+    {
+        var headline = (Headline)sender;
+        headline.Text = headline.Uppercase ? headline.Caption.ToUpper() : headline.Caption;
     }
 }
 

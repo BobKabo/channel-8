@@ -15,6 +15,10 @@ Beim ersten Start warnt Windows vielleicht mit „Der Computer wurde durch Windo
 
 Gibt die Konsole HDR aus, in den Einstellungen HDR auf „An“ stellen. Von selbst schaltet Channel 8 nicht um.
 
+## Design
+
+In den Einstellungen unter „Design“ stehen zwei zur Wahl: **eyt.to** und **Clippy**. Clippy ist dem Aussehen von [KevOnFires Clippy](https://github.com/KevOnFire/clip-manager) nachgebaut und nimmt die Akzentfarbe von Windows.
+
 ## Tasten
 
 | Taste | Wirkung |

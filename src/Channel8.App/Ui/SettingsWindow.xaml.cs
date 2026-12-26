@@ -43,6 +43,7 @@ internal sealed partial class SettingsWindow : OverlayWindow
         Check(settings.Hdr, HdrOff, HdrOn);
         Check(settings.Scale, ScaleFit, ScaleFill, ScaleOneToOne);
         Check(settings.BlackLevel, BlackAuto, BlackLimited, BlackFull);
+        Check(settings.Design, DesignEyt, DesignClippy);
         StartFullscreenBox.IsChecked = settings.StartFullscreen;
         StatsBox.IsChecked = _main.StatsVisible;
         DelaySlider.Value = settings.AudioDelayMs;
@@ -95,6 +96,8 @@ internal sealed partial class SettingsWindow : OverlayWindow
     private void OnScale(object sender, RoutedEventArgs e) => Change(_session.Settings with { Scale = Chosen<ScaleMode>(sender) }, apply: false);
 
     private void OnBlackLevel(object sender, RoutedEventArgs e) => Change(_session.Settings with { BlackLevel = Chosen<BlackLevel>(sender) });
+
+    private void OnDesign(object sender, RoutedEventArgs e) => Change(_session.Settings with { Design = Chosen<Design>(sender) }, apply: false);
 
     private void OnDelay(object sender, RoutedPropertyChangedEventArgs<double> e) =>
         Change(_session.Settings with { AudioDelayMs = (int)Math.Round(e.NewValue) });

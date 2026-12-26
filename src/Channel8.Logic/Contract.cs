@@ -8,6 +8,9 @@ public enum EngineState
 
 public enum ScaleMode { Fit, Fill, OneToOne }
 public enum HdrMode { Off, On }
+/// <summary>Das Aussehen des Programms. Jeder Name ist auch der Name der XAML-Datei in Theme.</summary>
+public enum Design { Eyt, Clippy }
+
 public enum BlackLevel { Auto, Limited, Full }
 
 /// <summary>Ein Bildgerät. <paramref name="IsCaptureCard"/> = wahrscheinlich Karte statt Webcam.</summary>

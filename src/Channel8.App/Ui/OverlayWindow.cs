@@ -26,7 +26,7 @@ internal class OverlayWindow : Window
         UseLayoutRounding = true;
         SetResourceReference(BackgroundProperty, "Panel");
         SetResourceReference(ForegroundProperty, "Text");
-        SetResourceReference(FontFamilyProperty, "Mono");
+        SetResourceReference(FontFamilyProperty, "Font");
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
     }
 

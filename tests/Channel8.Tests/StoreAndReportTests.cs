@@ -26,7 +26,7 @@ public sealed class SettingsStoreTests : IDisposable
         {
             VideoDeviceId = @"Größe ß 漢字:\\?\usb#1", VideoDeviceName = "Größe ß 漢字", AudioInputId = "", AudioOutputId = "{0.0.0}",
             Mode = new VideoMode(1920, 1080, 59.94, "P010"), Hdr = HdrMode.On, BlackLevel = BlackLevel.Full, Scale = ScaleMode.Fill,
-            Volume = 0, Muted = true, AudioDelayMs = 200, StartFullscreen = true, FullscreenMonitor = @"\\.\DISPLAY2",
+            Design = Design.Clippy, Volume = 0, Muted = true, AudioDelayMs = 200, StartFullscreen = true, FullscreenMonitor = @"\\.\DISPLAY2",
             WindowLeft = -1900.5, WindowTop = 12, WindowWidth = 900, WindowHeight = 600, HintShown = true,
         };
         Assert.True(new SettingsStore(File1).Save(settings));
@@ -62,7 +62,7 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("{ \"Volume\": -1, \"AudioDelayMs\": 900000 }")]
     [InlineData("{ \"WindowWidth\": 0, \"WindowHeight\": -5 }")]
     [InlineData("{ \"WindowWidth\": \"NaN\", \"WindowHeight\": \"Infinity\" }")]
-    [InlineData("{ \"Hdr\": 77, \"Scale\": 77, \"BlackLevel\": 77 }")]
+    [InlineData("{ \"Hdr\": 77, \"Scale\": 77, \"BlackLevel\": 77, \"Design\": 77 }")]
     public void Unsinnige_Werte_werden_brauchbar(string text)
     {
         var s = LoadText(text);
@@ -70,7 +70,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.InRange(s.AudioDelayMs, 0, 200);
         Assert.True(double.IsFinite(s.WindowWidth) && s.WindowWidth >= 100);
         Assert.True(double.IsFinite(s.WindowHeight) && s.WindowHeight >= 100);
-        Assert.True(Enum.IsDefined(s.Hdr) && Enum.IsDefined(s.Scale) && Enum.IsDefined(s.BlackLevel));
+        Assert.True(Enum.IsDefined(s.Hdr) && Enum.IsDefined(s.Scale) && Enum.IsDefined(s.BlackLevel) && Enum.IsDefined(s.Design));
     }
 
     [Fact]

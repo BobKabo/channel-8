@@ -1,0 +1,142 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theme="clr-namespace:Channel8.Theme"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!--
+    Aussehen von Clippy (github.com/KevOnFire/clip-manager, „Neon-Glas“), nachgebaut und nicht kopiert: Das Projekt hat keine Lizenz.
+    Glas ist hier Weiß mit wenig Deckkraft auf dunklem Grund, die Fenster selbst bleiben deckend.
+    Signal, SignalHover, SignalEdge, ChosenFace, AccentLine und StateBackdrop folgen der Windows-Akzentfarbe und kommen aus Designs.cs.
+  -->
+  <SolidColorBrush x:Key="Back" Color="#141418" />
+  <SolidColorBrush x:Key="Panel" Color="#1B1B20" />
+  <SolidColorBrush x:Key="Face" Color="#12FFFFFF" />
+  <SolidColorBrush x:Key="FaceHover" Color="#26FFFFFF" />
+  <SolidColorBrush x:Key="Line" Color="#17FFFFFF" />
+  <SolidColorBrush x:Key="Edge" Color="#24FFFFFF" />
+  <SolidColorBrush x:Key="Text" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="Muted" Color="#C8FFFFFF" />
+  <SolidColorBrush x:Key="ChosenText" Color="#FFFFFF" />
+
+  <FontFamily x:Key="Font">Segoe UI Variable Text, Segoe UI</FontFamily>
+
+  <sys:Boolean x:Key="Uppercase">False</sys:Boolean>
+  <sys:Double x:Key="HeadingSize">15</sys:Double>
+  <FontWeight x:Key="HeadingWeight">SemiBold</FontWeight>
+  <sys:Double x:Key="StateSize">40</sys:Double>
+  <sys:Double x:Key="ButtonHeight">36</sys:Double>
+  <sys:Double x:Key="ChoiceHeight">30</sys:Double>
+  <sys:Double x:Key="PrimaryHeight">40</sys:Double>
+  <CornerRadius x:Key="Radius">10</CornerRadius>
+  <CornerRadius x:Key="ChoiceRadius">15</CornerRadius> <!-- halbe Höhe = Pille -->
+  <sys:Double x:Key="FocusRadius">12</sys:Double>
+  <Thickness x:Key="FrameThickness">1</Thickness>
+  <Visibility x:Key="RasterVisibility">Collapsed</Visibility>
+
+  <LinearGradientBrush x:Key="Glass" EndPoint="1,0">
+    <GradientStop Color="#1FFFFFFF" Offset="0" />
+    <GradientStop Color="#0DFFFFFF" Offset="0.4" />
+  </LinearGradientBrush>
+
+  <!-- Glas-Tafel mit Rand und Leuchten in der Akzentfarbe -->
+  <ControlTemplate x:Key="NeonGlass" TargetType="ContentControl">
+    <Grid>
+      <Border BorderBrush="{DynamicResource AccentLine}" BorderThickness="2" CornerRadius="16" Opacity="0.7" IsHitTestVisible="False">
+        <Border.Effect>
+          <BlurEffect Radius="18" />
+        </Border.Effect>
+      </Border>
+      <Border Background="{StaticResource Glass}" BorderBrush="{DynamicResource AccentLine}" BorderThickness="1" CornerRadius="16"
+              Padding="{TemplateBinding Padding}">
+        <ContentPresenter />
+      </Border>
+    </Grid>
+  </ControlTemplate>
+  <Style x:Key="BarFrame" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template" Value="{StaticResource NeonGlass}" />
+    <Setter Property="Margin" Value="8,6" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <Style x:Key="StateCard" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template" Value="{StaticResource NeonGlass}" />
+    <Setter Property="Padding" Value="32,28" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="Margin" Value="0,12,0,0" />
+    <Setter Property="Padding" Value="16,14" />
+    <Setter Property="Background" Value="#0DFFFFFF" />
+    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+
+  <ControlTemplate x:Key="BlockTemplate" TargetType="ButtonBase">
+    <Border x:Name="Face" CornerRadius="{TemplateBinding Border.CornerRadius}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="1" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
+      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Face" Property="RenderTransform">
+          <Setter.Value>
+            <ScaleTransform ScaleX="0.95" ScaleY="0.95" />
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- Schiebeschalter -->
+  <ControlTemplate x:Key="CheckTemplate" TargetType="CheckBox">
+    <DockPanel Background="Transparent">
+      <Border x:Name="Box" Width="40" Height="20" VerticalAlignment="Center" Background="{StaticResource Face}"
+              BorderBrush="#99FFFFFF" BorderThickness="1" CornerRadius="10">
+        <Ellipse x:Name="Knob" Width="12" Height="12" Margin="3,0" HorizontalAlignment="Left" Fill="{StaticResource Muted}" />
+      </Border>
+      <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
+    </DockPanel>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Box" Property="Background" Value="{StaticResource FaceHover}" />
+      </Trigger>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Box" Property="Background" Value="{DynamicResource Signal}" />
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Signal}" />
+        <Setter TargetName="Knob" Property="Fill" Value="{StaticResource Back}" />
+        <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- Schmaler Regler mit rundem Griff. Links vom Griff liegt der gefüllte Teil -->
+  <ControlTemplate x:Key="SliderTemplate" TargetType="theme:SegmentSlider">
+    <Grid Background="Transparent">
+      <Border Height="4" Margin="2,0" CornerRadius="2" Background="#33FFFFFF" />
+      <Track x:Name="PART_Track">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Focusable="False">
+            <RepeatButton.Template>
+              <ControlTemplate TargetType="RepeatButton">
+                <Border Height="4" Margin="2,0,0,0" CornerRadius="2,0,0,2" Background="{DynamicResource Signal}" />
+              </ControlTemplate>
+            </RepeatButton.Template>
+          </RepeatButton>
+        </Track.DecreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb Width="20" Height="20" Focusable="False">
+            <Thumb.Template>
+              <ControlTemplate TargetType="Thumb">
+                <Grid>
+                  <Ellipse Fill="#45454C" Stroke="{StaticResource Edge}" />
+                  <Ellipse Width="12" Height="12" Fill="{DynamicResource Signal}" />
+                </Grid>
+              </ControlTemplate>
+            </Thumb.Template>
+          </Thumb>
+        </Track.Thumb>
+      </Track>
+    </Grid>
+  </ControlTemplate>
+</ResourceDictionary>

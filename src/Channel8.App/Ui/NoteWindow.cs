@@ -27,7 +27,8 @@ internal sealed class NoteWindow : OverlayWindow
         Title = name;
         AutomationProperties.SetAutomationId(this, id);
         AutomationProperties.SetAutomationId(_text, id + "Text");
-        _frame = new Border { BorderThickness = new Thickness(1, 1, 1, 4), Child = _text };
+        _frame = new Border { Child = _text };
+        _frame.SetResourceReference(Border.BorderThicknessProperty, "FrameThickness");
         _frame.SetResourceReference(Border.BorderBrushProperty, "Edge");
         Content = _frame;
         _timer.Tick += (_, _) => Dismiss();

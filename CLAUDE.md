@@ -11,6 +11,7 @@ Unkomprimiert passen 1080p120, 1440p60 (NV12). 1440p120 und 4K60 vermutlich nur 
 - `src/Channel8.Logic` (net10.0, unter Linux testbar): Schnittstelle `ICaptureEngine`, Einstellungen, reine Logik. Kein Windows, kein OBS.
 - `src/Channel8.App/Engine`: OBS-Kern über ObsKit.NET (Bild) und NAudio/WASAPI (Ton).
 - `src/Channel8.App/Ui`, `Theme`: Oberfläche in WPF. Kennt nur `ICaptureEngine`.
+- `Theme`: `Common.xaml` = gemeinsame Stile, `Eyt.xaml` und `Clippy.xaml` = je ein Design mit denselben Schlüsseln. `Designs.cs` tauscht sie im laufenden Programm, deshalb Design-Schlüssel immer per `DynamicResource`. Vorlagen nicht per `<StaticResource x:Key>` umbenennen, danach waren Knöpfe unsichtbar.
 - `tests/Channel8.Tests`: xunit für die Logik.
 - `build/`: Skripte, OBS-Kern wird beim Bauen geladen (feste Version, Prüfsumme), nie verändert.
 - `installer/`: Inno Setup, erzeugt `Channel8-Setup.exe`. `AppId` nie ändern.
@@ -20,7 +21,7 @@ Jeder grüne Push auf `main` (außer reine Doku) wird Release `0.<Laufnummer>.0`
 Installiert wird nur auf Knopfdruck: Installer mit `/SILENT /UPDATE`, wartet auf den Mutex aus `App.xaml.cs`.
 
 ## Regeln
-- Lizenz GPL-2.0-only (OBS, ObsKit.NET). Kein Code aus Clippys `src/ClipManager*` übernehmen, dort fehlt eine Lizenz. Vorlage ist nur `src/ClippyRekorder` (GPL).
+- Lizenz GPL-2.0-only (OBS, ObsKit.NET). Kein Code aus Clippys `src/ClipManager*` übernehmen, dort fehlt eine Lizenz. Vorlage ist nur `src/ClippyRekorder` (GPL). Das Design „Clippy“ ist KevOnFire/clip-manager nur nachgebaut, auch von dort nichts kopieren, auch nicht Logo und Bilder.
 - Nicht in Version 1: Virtual Cam, Aufnahme, Streaming, Szenen, Filter, Verstärkung über 100 %.
 - Bild nie durch WPF schicken. Über dem Bild liegt beim Spielen nichts, die Leiste ist ein eigenes deckendes Fenster und wird ganz versteckt.
 - Kein automatischer Wechsel auf eine Webcam. Esc beendet nie das Programm.

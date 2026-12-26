@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -33,7 +34,9 @@ internal sealed partial class BarWindow : OverlayWindow
 
         HdrBadge.Visibility = running && status.HdrInput ? Visibility.Visible : Visibility.Collapsed;
         HdrBadge.ToolTip = status.HdrOutput ? "HDR ist an" : "Die Konsole schickt HDR, dein Monitor zeigt es ohne HDR";
-        HdrText.Foreground = HdrBadge.BorderBrush = (Brush)FindResource(status.HdrOutput ? "Signal" : "Muted");
+        var hdrColor = status.HdrOutput ? "Signal" : "Muted";
+        HdrText.SetResourceReference(TextBlock.ForegroundProperty, hdrColor);
+        HdrBadge.SetResourceReference(Border.BorderBrushProperty, hdrColor);
 
         _refreshing = true;
         VolumeSlider.Value = settings.Volume;

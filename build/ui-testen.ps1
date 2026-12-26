@@ -243,6 +243,13 @@ Abschnitt 'demo' @('--demo') {
     Pruefe (Warte { (Gespeichert Scale) -eq 'Fill' -and (Gespeichert Hdr) -eq 'On' -and (Gespeichert BlackLevel) -eq 'Full' -and
         (Gespeichert AudioDelayMs) -eq 50 } 3) 'Bild, HDR, Schwarzwert und Verzögerung werden gespeichert'
     foreach ($id in 'ScaleFit', 'BlackAuto') { Klicke $id } # HDR bleibt an, der Neustart braucht es
+    # Die Auswahlknöpfe sind bei Clippy flacher. Daran sieht man, dass wirklich das Aussehen wechselt
+    $hoehe1 = (Hole DesignEyt).Current.BoundingRectangle.Height
+    Klicke DesignClippy
+    Pruefe (Warte { (Gespeichert Design) -eq 'Clippy' -and (Hole DesignEyt).Current.BoundingRectangle.Height -lt $hoehe1 } 3) 'Design Clippy wirkt sofort und wird gespeichert'
+    Start-Sleep -Milliseconds 500; Foto '3b-einstellungen-clippy'
+    Klicke DesignEyt
+    Pruefe (Warte { (Gespeichert Design) -eq 'Eyt' -and (Hole DesignEyt).Current.BoundingRectangle.Height -eq $hoehe1 } 3) 'Zurück zum Design eyt.to'
     Klicke StatsBox
     Pruefe (Warte { $null -ne (Finde StatsNote) } 2) 'Messwerte erscheinen'
     Foto '5-messwerte'; Klicke StatsBox

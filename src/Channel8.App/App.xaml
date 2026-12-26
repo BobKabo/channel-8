@@ -3,6 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnMainWindowClose">
   <Application.Resources>
-    <ResourceDictionary Source="/Channel8;component/Theme/Theme.xaml" />
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- Das Design muss vorne stehen, Designs.cs tauscht es -->
+        <ResourceDictionary Source="/Channel8;component/Theme/Eyt.xaml" />
+        <ResourceDictionary Source="/Channel8;component/Theme/Common.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
   </Application.Resources>
 </Application>

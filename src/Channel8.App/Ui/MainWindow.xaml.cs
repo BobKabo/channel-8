@@ -341,11 +341,12 @@ internal sealed partial class MainWindow : Window
         StateView.Visibility = view is null ? Visibility.Collapsed : Visibility.Visible;
         if (view is not null)
         {
-            StateTitle.Text = view.Title;
+            StateTitle.Caption = view.Title;
             StateText.Text = view.Text;
             StateButton.Content = view.Button;
             StateButton.Visibility = view.Button is null ? Visibility.Collapsed : Visibility.Visible;
             StateReportButton.Visibility = status.State == EngineState.Failed ? Visibility.Visible : Visibility.Collapsed;
+            StateButtons.Visibility = view.Button is null && status.State != EngineState.Failed ? Visibility.Collapsed : Visibility.Visible;
             _stateAction = view.Action;
             UIElementAutomationPeer.FromElement(StateTitle)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
