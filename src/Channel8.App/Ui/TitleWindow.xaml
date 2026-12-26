@@ -1,0 +1,30 @@
+<ui:OverlayWindow x:Class="Channel8.Ui.TitleWindow" x:ClassModifier="internal"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="clr-namespace:Channel8.Ui"
+                  Title="Titelzeile" AutomationProperties.AutomationId="TitleWindow">
+  <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Style="{StaticResource TitleButton}" Click="OnMinimize" ToolTip="Minimieren"
+                AutomationProperties.AutomationId="MinimizeButton" AutomationProperties.Name="Minimieren">
+          <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinimize}" />
+        </Button>
+        <Button x:Name="MaximizeButton" Style="{StaticResource TitleButton}" Click="OnMaximize"
+                AutomationProperties.AutomationId="MaximizeButton">
+          <Path x:Name="MaximizeIcon" Style="{StaticResource Icon}" />
+        </Button>
+        <Button Style="{StaticResource TitleButton}" Click="OnClose" ToolTip="Schließen"
+                AutomationProperties.AutomationId="CloseButton" AutomationProperties.Name="Schließen">
+          <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" />
+        </Button>
+      </StackPanel>
+      <!-- Hier zieht man das Fenster -->
+      <DockPanel Background="Transparent" MouseLeftButtonDown="OnDrag">
+        <Path Width="18" Height="20" Margin="14,0,0,0" Stretch="Uniform" Fill="{StaticResource Signal}" Data="{StaticResource Logo}" />
+        <TextBlock Margin="12,0" VerticalAlignment="Center" FontSize="13.5" TextTrimming="CharacterEllipsis"
+                   AutomationProperties.AutomationId="TitleText"><Run Text="channel 8" /><Run x:Name="DeviceText" Foreground="{StaticResource Muted}" /></TextBlock>
+      </DockPanel>
+    </DockPanel>
+  </Border>
+</ui:OverlayWindow>
