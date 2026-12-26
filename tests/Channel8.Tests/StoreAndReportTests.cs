@@ -106,6 +106,16 @@ public class PrivacyFilterTests
         Assert.Contains("Desktop", clean);
     }
 
+    [Theory]
+    [InlineData(@"\\?\usb#vid_07ca&pid_2553&mi_00#SN5204712345678#{65e8773d-8f56-11d0-a3b9-00a0c9223196}\global")]
+    [InlineData(@"video_device_id: Live Gamer ULTRA S:\\?\usb#vid_07ca&pid_2553&mi_00#SN5204712345678#{65e8773d}, \\?\hid#vid_07ca#SN5204712345678#{1}")]
+    public void Seriennummer_der_Karte_fehlt_Hersteller_und_Modell_bleiben(string text)
+    {
+        var clean = PrivacyFilter.Clean(text, @"C:\Users\Max", "Max");
+        Assert.DoesNotContain("5204712345678", clean);
+        Assert.Contains("vid_07ca&pid_2553", clean);
+    }
+
     [Fact]
     public void Kurzer_Name_zerstoert_keine_anderen_Woerter()
         => Assert.Contains("Format", PrivacyFilter.Clean("Format NV12", @"C:\Users\or", "or"));
@@ -126,6 +136,9 @@ public class ObsLogTests
     [InlineData("DShow: Could not set video format (0x800700AA): The requested resource is in use.", EngineState.Busy)]
     [InlineData("DShow: Could not set video format (0x80070057): The parameter is incorrect.", EngineState.FormatFailed)]
     [InlineData("DShow: Run failed (0x80004005): Unspecified error", EngineState.Failed)]
+    [InlineData("DShow: Run failed (0x800705aa): Insufficient system resources exist to complete the requested service.", EngineState.Busy)]
+    [InlineData("DShow: Run failed (0xC00D3704): Hardware MFT failed to start streaming due to lack of hardware resources.", EngineState.Busy)]
+    [InlineData("DShow: ConnectFilters: RenderStream failed (0x80070020): The process cannot access the file.", EngineState.Busy)]
     public void Meldungen_der_Karte_werden_erkannt(string line, EngineState expected) => Assert.Equal(expected, ObsLog.Failure(line));
 
     [Theory]

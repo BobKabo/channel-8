@@ -15,6 +15,8 @@ $Out = (Resolve-Path $Out).Path
 $bilder = (Resolve-Path $bilder).Path
 $exe = (Resolve-Path "$Programm/Channel8.exe").Path
 $daten = "$env:LOCALAPPDATA/Channel8"
+$echteDatei = "$daten/einstellungen.json"
+$demoDatei = "$daten/einstellungen-demo.json" # wie in App.xaml.cs
 $script:fehler = 0
 $script:app = $null
 
@@ -39,11 +41,14 @@ $breite = [Test.Win]::GetSystemMetrics(0)
 $hoehe = [Test.Win]::GetSystemMetrics(1)
 
 function Foto([string] $name) {
-    $bild = [Drawing.Bitmap]::new($breite, $hoehe)
-    $g = [Drawing.Graphics]::FromImage($bild)
-    $g.CopyFromScreen(0, 0, 0, 0, $bild.Size)
-    $bild.Save("$bilder/$name.png")
-    $g.Dispose(); $bild.Dispose()
+    # Ohne Desktop oder bei gesperrtem Bildschirm geht das nicht. Dann fehlt nur das Bild, geprüft wird trotzdem
+    try {
+        $bild = [Drawing.Bitmap]::new($breite, $hoehe)
+        $g = [Drawing.Graphics]::FromImage($bild)
+        $g.CopyFromScreen(0, 0, 0, 0, $bild.Size)
+        $bild.Save("$bilder/$name.png")
+        $g.Dispose(); $bild.Dispose()
+    } catch { Notiz "       Kein Foto ${name}: $($_.Exception.Message)" }
 }
 function Taste([byte] $taste) {
     [Test.Win]::keybd_event($taste, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60
@@ -77,11 +82,20 @@ function Druecke([string] $id) {
     else { throw "$id lässt sich nicht bedienen" }
     Start-Sleep -Milliseconds 400
 }
-# Auswahl und Häkchen mit der Maus: UI Automation ändert dort nur IsChecked und löst kein Click aus
+# Auswahl und Häkchen mit der Maus, wie der Nutzer. Dafür müssen sie zu sehen sein, auf dem kleinen Bildschirm passt die Tafel nicht ganz
 function Klicke([string] $id) {
     $e = Hole $id
-    $e.SetFocus() # rollt es ins Sichtbare
-    Start-Sleep -Milliseconds 200
+    $tafel = (Hole SettingsWindow).FindFirst('Descendants', (Bedingung IsScrollPatternAvailableProperty $true))
+    foreach ($prozent in $null, 0, 25, 50, 75, 100) {
+        if ($null -ne $prozent) {
+            $tafel.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent([Windows.Automation.ScrollPattern]::NoScroll, $prozent)
+            Start-Sleep -Milliseconds 200
+        }
+        # Die Mitte zählt: Halb verdeckt träfe der Klick die Leiste darunter
+        $mitte = $e.Current.BoundingRectangle.Y + $e.Current.BoundingRectangle.Height / 2
+        $sicht = $tafel.Current.BoundingRectangle
+        if (-not $e.Current.IsOffscreen -and $mitte -gt $sicht.Top + 4 -and $mitte -lt $sicht.Bottom - 4) { break }
+    }
     $r = $e.Current.BoundingRectangle
     [Test.Win]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null
     Start-Sleep -Milliseconds 100
@@ -89,7 +103,7 @@ function Klicke([string] $id) {
     [Test.Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 400
 }
-function Gespeichert([string] $feld) { (Get-Content "$daten/demo/einstellungen.json" -Raw | ConvertFrom-Json).$feld }
+function Gespeichert([string] $feld) { if (Test-Path $demoDatei) { (Get-Content $demoDatei -Raw | ConvertFrom-Json).$feld } }
 function Regler([string] $id) { (Hole $id).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern) }
 function FensterGroesse() { (Hole MainWindow).Current.BoundingRectangle }
 function IstVollbild() { $r = FensterGroesse; $r.Width -ge $breite -and $r.Height -ge $hoehe -and $r.X -le 0 -and $r.Y -le 0 }
@@ -130,36 +144,44 @@ function Starte([string[]] $schalter) {
     $uhr = [Diagnostics.Stopwatch]::StartNew()
     $da = Warte { $null -ne (Finde MainWindow) } 20
     Pruefe $da "Fenster da nach $([int]$uhr.ElapsedMilliseconds) ms ($schalter)"
-    if ($da) { NachVorne }
-    return
+    if (-not $da) { throw "kein Fenster$(if ($script:app.HasExited) { ', Programm endete mit {0} (0x{0:X8})' -f $script:app.ExitCode })" }
+    NachVorne
 }
 function Beende([string] $was) {
+    if (-not $script:app) { return } # ließ sich nicht starten, der Fehler steht schon da
     if (-not $script:app.HasExited) {
         try { (Hole MainWindow).GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() }
         catch { Notiz "       Schließen: $($_.Exception.Message)" }
     }
+    $uhr = [Diagnostics.Stopwatch]::StartNew()
     $zu = $script:app.WaitForExit(10000)
-    Pruefe $zu "${was}: Programm ist nach dem Schließen weg"
+    Pruefe $zu "${was}: Programm ist nach dem Schließen weg ($($uhr.ElapsedMilliseconds) ms)"
     if ($zu) { Pruefe ($script:app.ExitCode -eq 0) "${was}: Exit-Code $($script:app.ExitCode)" }
     else { $script:app.Kill(); $script:app.WaitForExit() }
+}
+# Jeder Start beginnt ein neues Protokoll und nur das davor bleibt liegen, deshalb gleich sichern
+function PruefeProtokoll([string] $was) {
+    if (-not (Test-Path "$daten/protokoll.txt")) { return }
+    $kopie = "$Out/protokoll-$was.txt"
+    Move-Item "$daten/protokoll.txt" $kopie -Force
+    $schlecht = @(Select-String $kopie -Pattern 'Absturz|Exception|Fehler im|startet nicht|gescheitert|nicht sauber')
+    Pruefe ($schlecht.Count -eq 0) "${was}: keine Fehler im Protokoll"
+    $schlecht | Select-Object -First 20 | ForEach-Object { Notiz "       $($_.Line)" }
 }
 # Ein Fehler in einem Abschnitt darf die anderen nicht verhindern
 function Abschnitt([string] $name, [string[]] $schalter, [scriptblock] $tue) {
     Notiz "== $name"
+    $script:app = $null
     try { Starte $schalter; & $tue }
     catch { Pruefe $false "${name}: $($_.Exception.Message) (Zeile $($_.InvocationInfo.ScriptLineNumber))"; Foto "fehler-$name" }
-    finally { Beende $name }
+    finally { Beende $name; PruefeProtokoll $name }
 }
 
 # Festes Fenster, denn der Testrechner hat einen kleinen Bildschirm (1024x768)
-function Einstellungen([string] $ordner, [string] $json) {
-    New-Item -ItemType Directory -Force $ordner | Out-Null
-    Set-Content "$ordner/einstellungen.json" $json -Encoding utf8NoBOM
-}
 Remove-Item $daten -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $daten | Out-Null
 $fenster = '{ "WindowLeft": 30, "WindowTop": 30, "WindowWidth": 940, "WindowHeight": 640 }'
-Einstellungen $daten $fenster
-Einstellungen "$daten/demo" $fenster
+$fenster | Set-Content $echteDatei, $demoDatei -Encoding utf8NoBOM
 
 # Zuerst der echte Kern: Lädt er nicht, ist alles andere egal. Ohne Karte muss genau das dastehen, was eyt ohne Karte sieht
 Abschnitt 'echter-kern' @() {
@@ -169,7 +191,19 @@ Abschnitt 'echter-kern' @() {
     Pruefe $da "Ohne Karte steht da: $(if ($t) { $t.Current.Name } else { 'nichts' })"
     Start-Sleep 3
     Pruefe (-not $script:app.HasExited) 'Läuft weiter'
+
+    # Auf dem Testrechner gibt es vieles schon. Zählt nur, wenn es aus unserem Ordner kommt, sonst fehlt es im ZIP
+    $script:app.Refresh()
+    $geladen = @{}
+    foreach ($m in $script:app.Modules) { $geladen[$m.ModuleName] = $m.FileName }
+    $ordner = Split-Path $exe
+    foreach ($dll in 'obs.dll', 'libobs-d3d11.dll', 'win-dshow.dll', 'avcodec-62.dll', 'w32-pthreads.dll') {
+        Pruefe ("$($geladen[$dll])" -like "$ordner\*") "$dll geladen: $($geladen[$dll])"
+    }
+    foreach ($dll in 'libobs-winrt.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') { Notiz "       ${dll}: $($geladen[$dll])" }
 }
+$log = "$Out/protokoll-echter-kern.txt"
+Pruefe ((Test-Path $log) -and (Get-Content $log -Raw) -match 'OBS-Kern \d+\.\d+') 'OBS-Kern wurde geladen'
 
 Abschnitt 'demo' @('--demo') {
     # Erst warten, bis die Leiste vom Start weg ist, sonst beweist der Test nichts
@@ -196,9 +230,9 @@ Abschnitt 'demo' @('--demo') {
     foreach ($id in 'ScaleOneToOne', 'ScaleFill', 'HdrOn', 'BlackFull') { Klicke $id }
     (Regler DelaySlider).SetValue(50)
     # Gespeichert wird eine halbe Sekunde nach der letzten Änderung
-    Pruefe (Warte { (Gespeichert Scale) -eq 'Fill' -and (Gespeichert Hdr) -eq 'Off' -and (Gespeichert BlackLevel) -eq 'Full' -and
+    Pruefe (Warte { (Gespeichert Scale) -eq 'Fill' -and (Gespeichert Hdr) -eq 'On' -and (Gespeichert BlackLevel) -eq 'Full' -and
         (Gespeichert AudioDelayMs) -eq 50 } 3) 'Bild, HDR, Schwarzwert und Verzögerung werden gespeichert'
-    foreach ($id in 'ScaleFit', 'HdrOff', 'BlackAuto') { Klicke $id }
+    foreach ($id in 'ScaleFit', 'BlackAuto') { Klicke $id } # HDR bleibt an, der Neustart braucht es
     Klicke StatsBox
     Pruefe (Warte { $null -ne (Finde StatsNote) } 2) 'Messwerte erscheinen'
     Foto '5-messwerte'; Klicke StatsBox
@@ -228,6 +262,10 @@ Abschnitt 'neustart' @('--demo', '--hdr', '--geschuetzt') {
     LeisteHole HdrBadge | Out-Null
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 35) 'Lautstärke bleibt nach dem Neustart'
     Start-Sleep -Milliseconds 500; Foto '9-hdr'
+
+    LeisteDruecke SettingsButton
+    Klicke HdrOff
+    Pruefe (Warte { (Gespeichert Hdr) -eq 'Off' -and $null -eq (Finde HdrBadge) } 3) 'HDR aus: Abzeichen weg und gespeichert'
 }
 
 # Der künstliche Kern „startet“ erst kurz, deshalb auf den richtigen Titel warten
@@ -243,21 +281,11 @@ foreach ($z in $titel.Keys) {
 }
 
 # Kaputte Einstellungen dürfen den Start nicht verhindern
-Einstellungen "$daten/demo" '{ "Volume": 35, kaputt'
+Set-Content $demoDatei '{ "Volume": 35, kaputt' -Encoding utf8NoBOM
 Abschnitt 'kaputte-einstellungen' @('--demo') {
     LeisteHole VolumeSlider | Out-Null
     Pruefe ([int](Regler VolumeSlider).Current.Value -eq 70) 'Kaputte Einstellungen: Standardwerte'
 }
-
-foreach ($datei in Get-ChildItem $daten -Recurse -Filter 'protokoll*.txt' -ErrorAction SilentlyContinue) {
-    $name = [IO.Path]::GetRelativePath((Resolve-Path $daten).Path, $datei.FullName) -replace '[\\/]', '-'
-    Copy-Item $datei.FullName "$Out/$name"
-    $schlecht = @(Select-String $datei.FullName -Pattern 'Absturz|Exception|Fehler im|startet nicht|gescheitert|nicht sauber')
-    Pruefe ($schlecht.Count -eq 0) "${name}: keine Fehler im Protokoll"
-    $schlecht | Select-Object -First 20 | ForEach-Object { Notiz "       $($_.Line)" }
-}
-$log = "$daten/protokoll.txt"
-Pruefe ((Test-Path $log) -and (Get-Content $log -Raw) -match 'OBS-Kern \d+\.\d+') 'OBS-Kern wurde geladen'
 
 Notiz "Fehler: $script:fehler"
 exit [int]($script:fehler -gt 0)

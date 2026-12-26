@@ -71,6 +71,23 @@ public class FormatChoiceTests
     }
 
     [Fact]
+    public void Gescheiterte_HDR_Formate_fuehren_zum_naechsten_HDR_und_dann_zum_normalen_Bild()
+    {
+        var first = FormatChoice.Pick(Gc553Pro, null, HdrMode.On)!;
+        Assert.Equal(M(1080, 60, "P010"), first); // flüssig geht vor scharf
+        var second = FormatChoice.Pick(Gc553Pro, null, HdrMode.On, [first])!;
+        Assert.Equal(M(1440, 30, "P010"), second);
+        Assert.Equal(FormatChoice.Pick(Gc553Pro, null, HdrMode.Off), FormatChoice.Pick(Gc553Pro, null, HdrMode.On, [first, second]));
+    }
+
+    [Fact]
+    public void Wunsch_wird_versucht_wenn_die_Karte_keine_Formate_nennt()
+    {
+        Assert.Equal(M(1080, 60, "P010"), FormatChoice.Pick([], M(1080, 60, "P010"), HdrMode.On));
+        Assert.Null(FormatChoice.Pick([], M(1080, 60, "P010"), HdrMode.Off));
+    }
+
+    [Fact]
     public void Gewaehltes_Format_das_es_nicht_mehr_gibt_faellt_auf_Automatik_zurueck()
         => Assert.Equal(FormatChoice.Pick(Gc553Pro, null, HdrMode.Off), FormatChoice.Pick(Gc553Pro, M(1200, 75, "NV12"), HdrMode.Off));
 

@@ -8,11 +8,11 @@ Woran Channel 8 gemessen wird. „Nicht geprüft“ zählt nie als bestanden: Au
 
 | Funktion | Kriterium | Automatisch geprüft | Am Gerät zu prüfen | Nicht geprüft |
 |---|---|---|---|---|
-| Start | Fenster nach höchstens 5 s da, Bild nach höchstens 5 s | Fenster (UI-Test) | Bild | |
+| Start | Fenster nach höchstens 5 s da, Bild nach höchstens 5 s | Fenster (UI-Test misst die Zeit, rot erst ab 20 s, weil der Testrechner langsam ist) | Bild | |
 | Ohne Karte | Meldung „keine Karte“, kein Absturz, Beenden mit Exit-Code 0 | Selbsttest und UI-Test mit echtem OBS-Kern | | |
 | Quelle | Karte wird gewählt, nie von selbst eine Webcam; Wechsel in höchstens 2 Klicks | Erkennung am Namen, Bedienung in der Demo | echte Gerätenamen | andere Karten als die GC553Pro |
 | Format | 1080p60 läuft; 1080p120 und 1440p60 unkomprimiert, sofern die Karte sie meldet | Auswahl aus einer Liste nach Datenblatt | was die Karte wirklich meldet und liefert | 4K |
-| HDR | Von Hand gewähltes HDR-Format (P010, bis 1080p60 oder 1440p30) läuft, Farben wie in OBS; die Automatik nimmt nie P010 | Formatwahl | Farben, HDR in der Konsole an/aus | HDR auf anderen Monitoren |
+| HDR | Schalter „HDR: An“ nimmt P010 (bis 1080p60 oder 1440p30), Farben wie in OBS; bei „Aus“ kommt nie P010 | Formatwahl, Schalter (UI-Test) | Farben, HDR in der Konsole an/aus | HDR auf anderen Monitoren |
 | Schwarzwert | „Auto“ zeigt Schwarz weder grau noch abgesoffen | | Testbild der Switch 2 | |
 | Ton | Ton nach höchstens 5 s da, passt zur gewählten Karte | Zuordnung Bild zu Ton | hörbar, ohne Knacken | |
 | Lautstärke | 0 bis 100 %, Stumm wirkt sofort, bleibt nach Neustart | Speichern und Bedienung | hörbar | |
@@ -26,15 +26,15 @@ Woran Channel 8 gemessen wird. „Nicht geprüft“ zählt nie als bestanden: Au
 | Vollbild | Tasten und Doppelklick, Esc verlässt nur das Vollbild und beendet nie | UI-Test | zweiter Monitor, andere Skalierung | |
 | Leiste | verschwindet ganz, liegt beim Spielen nie über dem Bild | Zeitlogik | Alltag | |
 | Einstellungen | kaputte oder fehlende Datei: Standardwerte statt Absturz | Unit-Test | | |
-| Bericht | enthält keinen Benutzernamen | Unit-Test | Bericht kopieren, lesen | |
-| Beenden | Prozess weg in höchstens 5 s, Karte danach frei für OBS | Exit-Code | Karte frei | |
+| Bericht | enthält keinen Benutzernamen | Unit-Test, auch Seriennummer der Karte | Bericht kopieren, lesen | |
+| Beenden | Prozess weg in höchstens 5 s, Karte danach frei für OBS | Exit-Code, UI-Test misst die Zeit (rot ab 10 s) | Karte frei | |
 
 ## Checkliste für eyt
 
 GC553Pro an USB 3 (5 Gbit/s), Switch 2 am HDMI-Eingang, OBS geschlossen. Haken setzen oder kurz notieren, was passiert ist.
 
 1. [ ] **Bild und Ton**: Programm öffnen, nichts einstellen. Bild und Ton sind nach 5 s da.
-2. [ ] **HDR**: an der Switch 2 und in Windows HDR einschalten, in Channel 8 das Format `1080p60 · HDR` wählen. In der Leiste steht „HDR“, Farben sind nicht blass oder überstrahlt. Danach Format auf „Automatisch“: normales Bild kommt wieder.
+2. [ ] **HDR**: an der Switch 2 und in Windows HDR einschalten, in den Einstellungen von Channel 8 HDR auf „An“. In der Leiste steht „HDR“, Farben sind nicht blass oder überstrahlt. Danach HDR in Channel 8 und an der Konsole auf „Aus“: normales Bild kommt wieder.
 3. [ ] **Kabel und Konsole**: USB ab, 5 s warten, wieder an. Dann HDMI ab und an, dann die Konsole aus und an. Bild und Ton kommen ohne Klick zurück. Notieren, was ohne Signal zu sehen ist: unser „Kein Signal“ oder ein Bild der Karte.
 4. [ ] **OBS parallel**: OBS mit der Karte öffnen, dann Channel 8. Es steht da, dass die Karte belegt ist. OBS schließen: Bild kommt von selbst.
 5. [ ] **Standby**: PC schlafen legen, 1 min warten, aufwecken. Bild und Ton kommen zurück.

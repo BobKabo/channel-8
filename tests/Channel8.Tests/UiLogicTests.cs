@@ -52,6 +52,14 @@ public class UiLogicTests
     }
 
     [Fact]
+    public void Gescheitertes_Format_bietet_die_Automatik_an()
+    {
+        var view = StateTexts.For(new EngineStatus(EngineState.FormatFailed, Mode: new VideoMode(1920, 1080, 60, "P010")), false)!;
+        Assert.Contains("1080p60 · HDR", view.Text);
+        Assert.Equal(StateAction.AutomaticMode, view.Action);
+    }
+
+    [Fact]
     public void Hinweis_auf_Kopierschutz_verdeckt_das_Bild_nicht()
         => Assert.Null(StateTexts.For(new EngineStatus(EngineState.Running) { MaybeProtected = true }, false));
 
