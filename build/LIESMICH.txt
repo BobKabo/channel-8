@@ -2,6 +2,9 @@ CHANNEL 8
 
 Zeigt Bild und Ton der Capture Card, ohne dass OBS installiert ist.
 
+Erster Start: das ZIP ganz entpacken (Rechtsklick, "Alle extrahieren") und Channel8.exe im neuen Ordner starten, nicht direkt aus dem ZIP.
+Meldet Windows "Der Computer wurde durch Windows geschützt": "Weitere Informationen", dann "Trotzdem ausführen". Das Programm ist nicht signiert.
+
 Kein Bild? OBS, RECentral und andere Programme schließen, die Karte kann nur eins zur Zeit benutzen.
 Zugriff verweigert? Windows-Einstellungen, Datenschutz und Sicherheit, Kamera: "Desktop-Apps den Zugriff erlauben" einschalten.
 Kein Ton? Dasselbe unter "Mikrofon", denn der Ton der Karte zählt in Windows als Aufnahmegerät.

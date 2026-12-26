@@ -275,4 +275,30 @@ public class ConnectionLogicTests
         w.Run(10);
         Assert.Equal(EngineState.Running, w.Logic.State);
     }
+
+    [Fact]
+    public void Nach_dem_Aufwachen_beginnen_die_Wartezeiten_von_vorn()
+    {
+        var logic = new ConnectionLogic();
+        logic.Restart(0);
+        for (int i = 0; i < 5; i++) logic.Fail(i, EngineState.Busy);
+        logic.Suspend();
+        logic.Tick(10, true, null);
+        logic.Resume(20);
+        Assert.Equal(ConnectionAction.Open, logic.Tick(20, true, null));
+        logic.Fail(20, EngineState.Busy);
+        Assert.Equal(ConnectionAction.None, logic.Tick(20.9, true, null));
+        Assert.Equal(ConnectionAction.Open, logic.Tick(21, true, null));
+    }
+
+    [Fact]
+    public void Nach_langem_Spielen_wird_erst_30_Sekunden_nach_dem_letzten_Bild_neu_geoeffnet()
+    {
+        var w = new World().Run(100);
+        w.Signal = false;
+        w.Run(29);
+        Assert.Single(w.Opened);
+        w.Run(2);
+        Assert.Equal(2, w.Opened.Count);
+    }
 }

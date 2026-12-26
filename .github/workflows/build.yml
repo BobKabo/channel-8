@@ -105,4 +105,4 @@ jobs:
           Compress-Archive publish/* "Channel8-$tag.zip"
           Compress-Archive artifacts/* "Testergebnis-$tag.zip"
           $art = $tag.Contains('-') ? @('--prerelease') : @()
-          gh release create $tag "Channel8-$tag.zip" "Testergebnis-$tag.zip" --title "Channel 8 $tag" --notes "ZIP entpacken, Channel8.exe starten. Hinweise stehen in LIESMICH.txt." @art
+          gh release create $tag "Channel8-$tag.zip" "Testergebnis-$tag.zip" --title "Channel 8 $tag" --verify-tag --notes "ZIP ganz entpacken, dann Channel8.exe starten (nicht direkt aus dem ZIP). Warnt Windows: Weitere Informationen, Trotzdem ausführen. Mehr in LIESMICH.txt." @art
