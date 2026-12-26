@@ -1,0 +1,92 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Privates Repo: Windows-Minuten zählen doppelt. Ein neuer Push bricht den alten Lauf ab.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-tests-${{ hashFiles('**/*.csproj') }}
+      - run: dotnet test tests/Channel8.Tests -c Release
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-win-${{ hashFiles('**/*.csproj') }}
+
+      - name: Bauen
+        run: dotnet publish src/Channel8.App -c Release -r win-x64 --self-contained -o publish
+
+      # Nur das Fertige zwischenspeichern, nicht das große OBS-ZIP. Neue Version = neues Skript = neuer Schlüssel
+      - id: kern
+        uses: actions/cache@v6
+        with:
+          path: obs-kern
+          key: obs-kern-${{ hashFiles('build/obs-kern-holen.ps1', 'build/LIESMICH.txt', 'LICENSE') }}
+      - name: OBS-Kern holen
+        if: steps.kern.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force obs-kern | Out-Null
+          ./build/obs-kern-holen.ps1 -Ziel obs-kern
+      - name: OBS-Kern dazulegen
+        run: |
+          Copy-Item obs-kern/* publish -Recurse -Force
+          $liesmich = 'publish/LIESMICH.txt'
+          (Get-Content $liesmich -Raw) -replace 'Stand: [0-9a-f]{40}', "Stand: $env:GITHUB_SHA" | Set-Content $liesmich -Encoding utf8BOM -NoNewline
+
+      # Erst einmal mit echtem OBS-Kern starten (Selbsttest), dann die Oberfläche mit künstlicher Karte
+      - name: Selbsttest und Oberfläche
+        timeout-minutes: 8
+        run: pwsh -File build/ui-testen.ps1 -Programm publish -Out artifacts
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Testergebnis
+          path: artifacts/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # upload-artifact packt selbst ein ZIP daraus
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Channel8-win-x64
+          path: publish/
+          retention-days: 30
+          if-no-files-found: error
