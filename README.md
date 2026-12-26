@@ -17,7 +17,13 @@ Gibt die Konsole HDR aus, in den Einstellungen HDR auf „An“ stellen. Von sel
 
 ## Design
 
-In den Einstellungen unter „Design“ stehen zwei zur Wahl: **eyt.to** und **Clippy**. Clippy ist dem Aussehen von [KevOnFires Clippy](https://github.com/KevOnFire/clip-manager) nachgebaut und nimmt beim Start die Akzentfarbe von Windows.
+In den Einstellungen unter „Design“ stehen zwei zur Wahl: **eyt.to** und **Clippy**. Clippy ist dem Aussehen von [KevOnFires Clippy](https://github.com/KevOnFire/clip-manager) nachgebaut und lässt sich wie dort einstellen:
+
+- **Farbverlauf** hinter Titelzeile, Leiste und Einstellungen: sieben Vorlagen oder zwei bis fünf eigene Farben, dazu Richtung und Stärke
+- **Akzentfarbe** für Knöpfe, Schalter und Regler: passend zum Verlauf, die Farbe von Windows oder eine eigene
+- **Aus Clippy übernehmen** holt die Farben aus einem installierten Clippy. Der Knopf erscheint nur, wenn es eins gibt
+
+![Einstellungen mit dem Design Clippy](docs/design-clippy.png)
 
 ## Tasten
 

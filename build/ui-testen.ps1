@@ -248,6 +248,16 @@ Abschnitt 'demo' @('--demo') {
     Klicke DesignClippy
     Pruefe (Warte { (Gespeichert Design) -eq 'Clippy' -and (Hole DesignEyt).Current.BoundingRectangle.Height -lt $hoehe1 } 3) 'Design Clippy wirkt sofort und wird gespeichert'
     Start-Sleep -Milliseconds 500; Foto '3b-einstellungen-clippy'
+    Klicke Preset_3
+    Pruefe (Warte { (Gespeichert Clippy).Colors[0] -eq '#FC466B' } 3) 'Vorlage Neon wirkt sofort und wird gespeichert'
+    Klicke Color_0
+    (Hole ColorCode).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('#FF8800')
+    Pruefe (Warte { (Gespeichert Clippy).Colors[0] -eq '#FF8800' } 3) 'Eigene Farbe per Farbcode'
+    Foto '3c-clippy-farbkreis'; Druecke ColorDone
+    (Regler StrengthSlider).SetValue(90)
+    Klicke Accent_3
+    Pruefe (Warte { (Gespeichert Clippy).Strength -eq 90 -and (Gespeichert Clippy).Accent -eq 'Own' } 3) 'Stärke und Akzentfarbe werden gespeichert'
+    Foto '3d-clippy-akzent'
     Klicke DesignEyt
     Pruefe (Warte { (Gespeichert Design) -eq 'Eyt' -and (Hole DesignEyt).Current.BoundingRectangle.Height -eq $hoehe1 } 3) 'Zurück zum Design eyt.to'
     Klicke StatsBox

@@ -14,11 +14,11 @@ public class DesignTests
     [InlineData(0x4A, 0x00, 0x40)]
     [InlineData(0xFF, 0xFF, 0xFF)]
     public void Akzentfarbe_ist_auf_dunklem_Grund_lesbar(byte r, byte g, byte b)
-        => Assert.True(AccentColor.Contrast(AccentColor.Readable((r, g, b), (0x14, 0x14, 0x18)), (0x14, 0x14, 0x18)) >= 4.5);
+        => Assert.True(AccentColor.Contrast(AccentColor.Readable(new(r, g, b), ClippyPalette.Back), ClippyPalette.Back) >= 4.5);
 
     [Fact]
     public void Helle_Akzentfarbe_bleibt_wie_sie_ist()
-        => Assert.Equal((0x4C, 0xC2, 0xFF), AccentColor.Readable((0x4C, 0xC2, 0xFF), (0x14, 0x14, 0x18)));
+        => Assert.Equal(new Rgb(0x4C, 0xC2, 0xFF), AccentColor.Readable(new(0x4C, 0xC2, 0xFF), ClippyPalette.Back));
 
     /// <summary>Fehlt in einem Design ein Schlüssel, meldet WPF nichts, das Teil sieht dann nur kaputt aus.</summary>
     [Fact]

@@ -1,0 +1,93 @@
+<UserControl x:Class="Channel8.Ui.ClippyOptions" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Channel8.Ui" xmlns:theme="clr-namespace:Channel8.Theme"
+             xmlns:logic="clr-namespace:Channel8.Logic;assembly=Channel8.Logic">
+  <UserControl.Resources>
+    <!-- Farbfeld: Background ist die Farbe, gewählt bekommt es einen hellen Ring -->
+    <ControlTemplate x:Key="SwatchTemplate" TargetType="ButtonBase">
+      <Grid Background="Transparent">
+        <Border x:Name="Ring" CornerRadius="{TemplateBinding Border.CornerRadius}" BorderBrush="{DynamicResource Text}" BorderThickness="2" Visibility="Hidden" />
+        <Border x:Name="Face" Margin="4" CornerRadius="{TemplateBinding Border.CornerRadius}" Background="{TemplateBinding Background}" BorderBrush="#59FFFFFF" BorderThickness="1"
+                theme:Motion.Pressed="{TemplateBinding IsPressed}" />
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter TargetName="Face" Property="BorderBrush" Value="White" />
+        </Trigger>
+        <Trigger Property="ToggleButton.IsChecked" Value="True">
+          <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style x:Key="Swatch" TargetType="ButtonBase">
+      <Setter Property="Border.CornerRadius" Value="8" />
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="Margin" Value="-4,0,8,2" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="ToolTipService.ShowsToolTipOnKeyboardFocus" Value="False" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+      <Setter Property="Template" Value="{StaticResource SwatchTemplate}" />
+    </Style>
+    <Style x:Key="Preset" TargetType="ButtonBase" BasedOn="{StaticResource Swatch}">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="Height" Value="46" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style x:Key="Dot" TargetType="ButtonBase" BasedOn="{StaticResource Swatch}">
+      <Setter Property="Border.CornerRadius" Value="17" />
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Margin" Value="-4,0,6,2" />
+    </Style>
+    <Style x:Key="AddButton" TargetType="Button" BasedOn="{StaticResource Block}">
+      <Setter Property="Height" Value="30" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <CheckBox x:Name="GradientBox" Margin="0,8,0,0" Content="Farbverlauf" Checked="OnGradient" Unchecked="OnGradient" AutomationProperties.AutomationId="GradientBox" />
+    <StackPanel x:Name="GradientPanel">
+      <TextBlock Style="{StaticResource Label}" Text="Vorlagen" />
+      <UniformGrid x:Name="PresetList" Columns="4" Margin="-4,0" />
+      <TextBlock Style="{StaticResource Label}" Text="Deine Farben (anklicken zum Ändern)" />
+      <WrapPanel x:Name="ColorList">
+        <Button x:Name="AddColorButton" Style="{StaticResource AddButton}" Content="+ Farbe" Click="OnAddColor" AutomationProperties.AutomationId="AddColorButton"
+                AutomationProperties.Name="Farbe zum Verlauf hinzufügen" />
+      </WrapPanel>
+      <ui:ColorWheel x:Name="GradientWheel" Visibility="Collapsed" />
+      <DockPanel Margin="0,8,0,0">
+        <TextBlock Style="{StaticResource Small}" Width="64" VerticalAlignment="Center" Text="Richtung" />
+        <TextBlock x:Name="AngleText" DockPanel.Dock="Right" Width="46" VerticalAlignment="Center" TextAlignment="Right" FontSize="13" />
+        <theme:SegmentSlider x:Name="AngleSlider" Maximum="360" TickFrequency="5" SmallChange="5" LargeChange="45" ValueChanged="OnAngle"
+                             AutomationProperties.AutomationId="AngleSlider" AutomationProperties.Name="Richtung des Verlaufs in Grad" />
+      </DockPanel>
+      <DockPanel>
+        <TextBlock Style="{StaticResource Small}" Width="64" VerticalAlignment="Center" Text="Stärke" />
+        <TextBlock x:Name="StrengthText" DockPanel.Dock="Right" Width="46" VerticalAlignment="Center" TextAlignment="Right" FontSize="13" />
+        <theme:SegmentSlider x:Name="StrengthSlider" Minimum="10" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="20" ValueChanged="OnStrength"
+                             AutomationProperties.AutomationId="StrengthSlider" AutomationProperties.Name="Stärke des Verlaufs in Prozent" />
+      </DockPanel>
+    </StackPanel>
+
+    <Border Height="1" Margin="0,14" Background="{DynamicResource Edge}" />
+    <TextBlock FontSize="13.5" FontWeight="SemiBold" Text="Akzentfarbe" />
+    <TextBlock x:Name="AccentText" Style="{StaticResource Small}" Margin="0,3,0,10" />
+    <WrapPanel>
+      <RadioButton x:Name="AccentGradient" Content="Passend zum Design" Tag="{x:Static logic:AccentSource.Gradient}" GroupName="Akzent" Checked="OnAccentSource" AutomationProperties.AutomationId="AccentGradient" />
+      <RadioButton x:Name="AccentWindows" Content="Windows-Farbe" Tag="{x:Static logic:AccentSource.Windows}" GroupName="Akzent" Checked="OnAccentSource" AutomationProperties.AutomationId="AccentWindows" />
+    </WrapPanel>
+    <WrapPanel x:Name="AccentList" Margin="0,4,0,0">
+      <Button x:Name="AddAccentButton" Style="{StaticResource AddButton}" Content="+ Farbe" Click="OnAddAccent" AutomationProperties.AutomationId="AddAccentButton"
+              AutomationProperties.Name="Eigene Akzentfarbe hinzufügen" />
+    </WrapPanel>
+    <ui:ColorWheel x:Name="AccentWheel" Visibility="Collapsed" />
+
+    <WrapPanel Margin="0,14,0,0">
+      <Button x:Name="ImportButton" Style="{StaticResource AddButton}" Margin="0,0,8,0" Content="Aus Clippy übernehmen" Click="OnImport" AutomationProperties.AutomationId="ImportButton" />
+      <Button Style="{StaticResource AddButton}" Content="Zurücksetzen" Click="OnReset" AutomationProperties.AutomationId="ResetLookButton" />
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

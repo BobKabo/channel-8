@@ -37,6 +37,10 @@
   <SolidColorBrush x:Key="ChosenEdge" Color="#C8FF00" /> <!-- wie Signal -->
   <SolidColorBrush x:Key="ChosenFace" Color="#222B0D" /> <!-- wie Face -->
   <SolidColorBrush x:Key="ChosenText" Color="#C8FF00" /> <!-- wie Signal -->
+  <SolidColorBrush x:Key="SignalBright" Color="#C8FF00" /> <!-- wie Signal -->
+  <SolidColorBrush x:Key="OnSignal" Color="#0E110F" /> <!-- wie Back -->
+  <SolidColorBrush x:Key="OpenFace" Color="#222B0D" /> <!-- wie Face -->
+  <SolidColorBrush x:Key="OpenEdge" Color="#4D620A" /> <!-- wie Edge -->
 
   <RadialGradientBrush x:Key="StateBackdrop" GradientOrigin="0.22,0" Center="0.22,0" RadiusX="0.75" RadiusY="0.95">
     <GradientStop Color="#2B360D" Offset="0" />

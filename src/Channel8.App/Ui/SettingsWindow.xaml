@@ -30,7 +30,7 @@
         <theme:Headline Style="{StaticResource Heading}" FontSize="22" VerticalAlignment="Center" Caption="Einstellungen" />
       </DockPanel>
       <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel Margin="20,0,12,20" RequestBringIntoView="OnBringIntoView">
+        <StackPanel x:Name="Cards" Margin="20,0,12,20" RequestBringIntoView="OnBringIntoView">
           <Border Style="{DynamicResource Card}" Margin="0,4,0,0">
             <StackPanel>
               <theme:Headline Style="{StaticResource Heading}" Caption="Bild" />
@@ -93,6 +93,7 @@
                 <RadioButton x:Name="DesignEyt" Content="eyt.to" Tag="{x:Static logic:Design.Eyt}" Checked="OnDesign" AutomationProperties.AutomationId="DesignEyt" AutomationProperties.Name="Design eyt.to" />
                 <RadioButton x:Name="DesignClippy" Content="Clippy" Tag="{x:Static logic:Design.Clippy}" Checked="OnDesign" AutomationProperties.AutomationId="DesignClippy" AutomationProperties.Name="Design Clippy" />
               </WrapPanel>
+              <ui:ClippyOptions x:Name="ClippyPanel" />
             </StackPanel>
           </Border>
 

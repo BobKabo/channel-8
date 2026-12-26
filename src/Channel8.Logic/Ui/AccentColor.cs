@@ -5,29 +5,27 @@ public static class AccentColor
     private const double MinContrast = 4.5;
 
     /// <summary>Hellt die Farbe nur so weit auf, dass sie als Schrift auf dem Grund lesbar ist (WCAG AA).</summary>
-    public static (byte R, byte G, byte B) Readable((byte R, byte G, byte B) color, (byte R, byte G, byte B) back)
+    public static Rgb Readable(Rgb color, Rgb back)
     {
         for (var share = 0.0; share < 1; share += 0.05)
         {
-            var lighter = (Lighten(color.R), Lighten(color.G), Lighten(color.B));
+            var lighter = color.Mix(Rgb.White, share);
             if (Contrast(lighter, back) >= MinContrast)
             {
                 return lighter;
             }
-
-            byte Lighten(byte part) => (byte)(part + (255 - part) * share);
         }
 
-        return (255, 255, 255);
+        return Rgb.White;
     }
 
-    public static double Contrast((byte R, byte G, byte B) one, (byte R, byte G, byte B) other)
+    public static double Contrast(Rgb one, Rgb other)
     {
         var (a, b) = (Luminance(one), Luminance(other));
         return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
     }
 
-    private static double Luminance((byte R, byte G, byte B) color)
+    private static double Luminance(Rgb color)
     {
         return 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
 

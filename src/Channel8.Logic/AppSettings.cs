@@ -30,6 +30,9 @@ public sealed record AppSettings
 
     public Design Design { get; init; } = Design.Eyt;
 
+    /// <summary>Gilt nur beim Design Clippy, bleibt beim Umschalten aber erhalten.</summary>
+    public ClippyLook Clippy { get; init; } = new();
+
     public bool StartFullscreen { get; init; }
 
     /// <summary>Gerätename des Monitors, null = der, auf dem das Fenster liegt.</summary>

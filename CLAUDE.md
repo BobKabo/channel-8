@@ -12,6 +12,7 @@ Unkomprimiert passen 1080p120, 1440p60 (NV12). 1440p120 und 4K60 vermutlich nur 
 - `src/Channel8.App/Engine`: OBS-Kern über ObsKit.NET (Bild) und NAudio/WASAPI (Ton).
 - `src/Channel8.App/Ui`, `Theme`: Oberfläche in WPF. Kennt nur `ICaptureEngine`.
 - `Theme`: `Common.xaml` = gemeinsame Stile, `Eyt.xaml` und `Clippy.xaml` = je ein Design mit denselben Schlüsseln. `Designs.cs` tauscht sie im laufenden Programm, deshalb Design-Schlüssel immer per `DynamicResource`. Vorlagen nicht per `<StaticResource x:Key>` umbenennen, danach waren Knöpfe unsichtbar.
+- Farben von „Clippy“: `ClippyLook` (Einstellung) → `ClippyPalette` (Logik, mit Tests) → `Designs.cs` (Pinsel). Titelzeile, Leiste und Tafel sind eigene Fenster und zeichnen über `Backdrop` je ihren Ausschnitt desselben Verlaufs, immer deckend. Bedient wird das in `Ui/ClippyOptions` und `Ui/ColorWheel`.
 - `tests/Channel8.Tests`: xunit für die Logik.
 - `build/`: Skripte, OBS-Kern wird beim Bauen geladen (feste Version, Prüfsumme), nie verändert.
 - `installer/`: Inno Setup, erzeugt `Channel8-Setup.exe`. `AppId` nie ändern.

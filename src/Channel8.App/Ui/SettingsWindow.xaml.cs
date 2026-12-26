@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Channel8.Logic;
 using Channel8.Logic.Ui;
+using Channel8.Theme;
 
 namespace Channel8.Ui;
 
@@ -20,6 +21,7 @@ internal sealed partial class SettingsWindow : OverlayWindow
         _main = main;
         _session = session;
         InitializeComponent();
+        ClippyPanel.Attach(session);
         CopyReportButton.Content = CopyReport;
         VersionText.Text = $"Channel 8 · Version {Updater.Current}";
     }
@@ -49,6 +51,26 @@ internal sealed partial class SettingsWindow : OverlayWindow
         DelaySlider.Value = settings.AudioDelayMs;
         _refreshing = false;
         DelayText.Text = $"{settings.AudioDelayMs} ms";
+        ClippyPanel.Refresh();
+        ClippyPanel.Visibility = settings.Design == Design.Clippy ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property != IsVisibleProperty || !IsInitialized)
+        {
+            return;
+        }
+
+        if (!IsVisible)
+        {
+            ClippyPanel.CloseWheels();
+        }
+        else if (_session.Settings.Design == Design.Clippy)
+        {
+            Motion.SlideIn(Cards.Children.Cast<UIElement>());
+        }
     }
 
     public void FocusFirst() => Keyboard.Focus(FormatButton);
