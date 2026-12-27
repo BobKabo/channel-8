@@ -48,46 +48,46 @@
     </Style>
   </UserControl.Resources>
   <StackPanel>
-    <CheckBox x:Name="GradientBox" Margin="0,8,0,0" Content="Farbverlauf" Checked="OnGradient" Unchecked="OnGradient" AutomationProperties.AutomationId="GradientBox" />
+    <CheckBox x:Name="GradientBox" Margin="0,8,0,0" Content="{theme:Tr 'Farbverlauf', 'Gradient'}" Checked="OnGradient" Unchecked="OnGradient" AutomationProperties.AutomationId="GradientBox" />
     <StackPanel x:Name="GradientPanel">
-      <TextBlock Style="{StaticResource Label}" Text="Vorlagen" />
+      <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Vorlagen', 'Presets'}" />
       <UniformGrid x:Name="PresetList" Columns="4" Margin="-4,0" />
-      <TextBlock Style="{StaticResource Label}" Text="Deine Farben (anklicken zum Ändern)" />
+      <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Deine Farben (anklicken zum Ändern)', 'Your colors (click to change)'}" />
       <WrapPanel x:Name="ColorList">
-        <Button x:Name="AddColorButton" Style="{StaticResource AddButton}" Content="+ Farbe" Click="OnAddColor" AutomationProperties.AutomationId="AddColorButton"
-                AutomationProperties.Name="Farbe zum Verlauf hinzufügen" />
+        <Button x:Name="AddColorButton" Style="{StaticResource AddButton}" Content="{theme:Tr '+ Farbe', '+ Color'}" Click="OnAddColor" AutomationProperties.AutomationId="AddColorButton"
+                AutomationProperties.Name="{theme:Tr 'Farbe zum Verlauf hinzufügen', 'Add a color to the gradient'}" />
       </WrapPanel>
       <ui:ColorWheel x:Name="GradientWheel" Visibility="Collapsed" />
       <DockPanel Margin="0,8,0,0">
-        <TextBlock Style="{StaticResource Small}" Width="64" VerticalAlignment="Center" Text="Richtung" />
+        <TextBlock Style="{StaticResource Small}" Width="64" VerticalAlignment="Center" Text="{theme:Tr 'Richtung', 'Direction'}" />
         <TextBlock x:Name="AngleText" DockPanel.Dock="Right" Width="46" VerticalAlignment="Center" TextAlignment="Right" FontSize="13" />
         <theme:SegmentSlider x:Name="AngleSlider" Maximum="360" TickFrequency="5" SmallChange="5" LargeChange="45" ValueChanged="OnAngle"
-                             AutomationProperties.AutomationId="AngleSlider" AutomationProperties.Name="Richtung des Verlaufs in Grad" />
+                             AutomationProperties.AutomationId="AngleSlider" AutomationProperties.Name="{theme:Tr 'Richtung des Verlaufs in Grad', 'Gradient direction in degrees'}" />
       </DockPanel>
       <DockPanel>
-        <TextBlock Style="{StaticResource Small}" Width="64" VerticalAlignment="Center" Text="Stärke" />
+        <TextBlock Style="{StaticResource Small}" Width="64" VerticalAlignment="Center" Text="{theme:Tr 'Stärke', 'Strength'}" />
         <TextBlock x:Name="StrengthText" DockPanel.Dock="Right" Width="46" VerticalAlignment="Center" TextAlignment="Right" FontSize="13" />
         <theme:SegmentSlider x:Name="StrengthSlider" Minimum="10" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="20" ValueChanged="OnStrength"
-                             AutomationProperties.AutomationId="StrengthSlider" AutomationProperties.Name="Stärke des Verlaufs in Prozent" />
+                             AutomationProperties.AutomationId="StrengthSlider" AutomationProperties.Name="{theme:Tr 'Stärke des Verlaufs in Prozent', 'Gradient strength in percent'}" />
       </DockPanel>
     </StackPanel>
 
     <Border Height="1" Margin="0,14" Background="{DynamicResource Edge}" />
-    <TextBlock FontSize="13.5" FontWeight="SemiBold" Text="Akzentfarbe" />
+    <TextBlock FontSize="13.5" FontWeight="SemiBold" Text="{theme:Tr 'Akzentfarbe', 'Accent color'}" />
     <TextBlock x:Name="AccentText" Style="{StaticResource Small}" Margin="0,3,0,10" />
     <WrapPanel>
-      <RadioButton x:Name="AccentGradient" Content="Passend zum Design" Tag="{x:Static logic:AccentSource.Gradient}" GroupName="Akzent" Checked="OnAccentSource" AutomationProperties.AutomationId="AccentGradient" />
-      <RadioButton x:Name="AccentWindows" Content="Windows-Farbe" Tag="{x:Static logic:AccentSource.Windows}" GroupName="Akzent" Checked="OnAccentSource" AutomationProperties.AutomationId="AccentWindows" />
+      <RadioButton x:Name="AccentGradient" Content="{theme:Tr 'Passend zum Design', 'Match the design'}" Tag="{x:Static logic:AccentSource.Gradient}" GroupName="Akzent" Checked="OnAccentSource" AutomationProperties.AutomationId="AccentGradient" />
+      <RadioButton x:Name="AccentWindows" Content="{theme:Tr 'Windows-Farbe', 'Windows color'}" Tag="{x:Static logic:AccentSource.Windows}" GroupName="Akzent" Checked="OnAccentSource" AutomationProperties.AutomationId="AccentWindows" />
     </WrapPanel>
     <WrapPanel x:Name="AccentList" Margin="0,4,0,0">
-      <Button x:Name="AddAccentButton" Style="{StaticResource AddButton}" Content="+ Farbe" Click="OnAddAccent" AutomationProperties.AutomationId="AddAccentButton"
-              AutomationProperties.Name="Eigene Akzentfarbe hinzufügen" />
+      <Button x:Name="AddAccentButton" Style="{StaticResource AddButton}" Content="{theme:Tr '+ Farbe', '+ Color'}" Click="OnAddAccent" AutomationProperties.AutomationId="AddAccentButton"
+              AutomationProperties.Name="{theme:Tr 'Eigene Akzentfarbe hinzufügen', 'Add your own accent color'}" />
     </WrapPanel>
     <ui:ColorWheel x:Name="AccentWheel" Visibility="Collapsed" />
 
     <WrapPanel Margin="0,14,0,0">
-      <Button x:Name="ImportButton" Style="{StaticResource AddButton}" Margin="0,0,8,0" Content="Aus Clippy übernehmen" Click="OnImport" AutomationProperties.AutomationId="ImportButton" />
-      <Button Style="{StaticResource AddButton}" Content="Zurücksetzen" Click="OnReset" AutomationProperties.AutomationId="ResetLookButton" />
+      <Button x:Name="ImportButton" Style="{StaticResource AddButton}" Margin="0,0,8,0" Content="{theme:Tr 'Aus Clippy übernehmen', 'Import from Clippy'}" Click="OnImport" AutomationProperties.AutomationId="ImportButton" />
+      <Button Style="{StaticResource AddButton}" Content="{theme:Tr 'Zurücksetzen', 'Reset'}" Click="OnReset" AutomationProperties.AutomationId="ResetLookButton" />
     </WrapPanel>
   </StackPanel>
 </UserControl>

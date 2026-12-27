@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Media;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8.Ui;
 
@@ -20,7 +21,8 @@ internal sealed partial class TitleWindow : OverlayWindow
         DeviceText.Text = device is null ? "" : $" / {device}";
         var restore = _main.IsFullscreen || _main.WindowState == WindowState.Maximized;
         MaximizeIcon.Data = (Geometry)FindResource(restore ? "IconRestore" : "IconMaximize");
-        var name = _main.IsFullscreen ? "Vollbild verlassen" : restore ? "Verkleinern" : "Maximieren";
+        var name = _main.IsFullscreen ? T("Vollbild verlassen", "Exit fullscreen")
+            : restore ? T("Verkleinern", "Restore") : T("Maximieren", "Maximize");
         MaximizeButton.ToolTip = name;
         AutomationProperties.SetName(MaximizeButton, name);
     }

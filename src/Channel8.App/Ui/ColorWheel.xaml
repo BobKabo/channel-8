@@ -7,7 +7,7 @@
     <DockPanel>
       <!-- Rundherum der Farbton, zur Mitte blasser -->
       <Grid x:Name="Disc" DockPanel.Dock="Left" Width="128" Height="128" VerticalAlignment="Top" Background="Transparent" Cursor="Cross" Focusable="True"
-            FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="Farbkreis" AutomationProperties.HelpText="Klicken, ziehen oder Pfeiltasten"
+            FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="{theme:Tr 'Farbkreis', 'Color wheel'}" AutomationProperties.HelpText="{theme:Tr 'Klicken, ziehen oder Pfeiltasten', 'Click, drag or use the arrow keys'}"
             MouseLeftButtonDown="OnDiscDown" MouseMove="OnDiscMove" MouseLeftButtonUp="OnDiscUp" KeyDown="OnDiscKey">
         <Image x:Name="Picture" Stretch="Fill" IsHitTestVisible="False" />
         <Ellipse x:Name="Darkness" Fill="Black" IsHitTestVisible="False" />
@@ -17,12 +17,12 @@
         </Canvas>
       </Grid>
       <StackPanel Margin="14,0,0,0">
-        <TextBlock Style="{StaticResource Small}" Text="Helligkeit" />
+        <TextBlock Style="{StaticResource Small}" Text="{theme:Tr 'Helligkeit', 'Brightness'}" />
         <theme:SegmentSlider x:Name="Brightness" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10" ValueChanged="OnBrightness"
-                             AutomationProperties.AutomationId="ColorBrightness" AutomationProperties.Name="Helligkeit" />
+                             AutomationProperties.AutomationId="ColorBrightness" AutomationProperties.Name="{theme:Tr 'Helligkeit', 'Brightness'}" />
         <TextBox x:Name="Code" Height="30" Margin="0,4,0,8" Padding="6,0" MaxLength="7" VerticalContentAlignment="Center" FontFamily="{DynamicResource StatsFont}"
                  Background="{DynamicResource Face}" BorderBrush="{DynamicResource Edge}" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}"
-                 TextChanged="OnCode" AutomationProperties.AutomationId="ColorCode" AutomationProperties.Name="Farbcode">
+                 TextChanged="OnCode" AutomationProperties.AutomationId="ColorCode" AutomationProperties.Name="{theme:Tr 'Farbcode', 'Color code'}">
           <TextBox.Template>
             <ControlTemplate TargetType="TextBox">
               <Border x:Name="Frame" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
@@ -38,8 +38,8 @@
           </TextBox.Template>
         </TextBox>
         <DockPanel>
-          <Button DockPanel.Dock="Right" Height="30" Padding="8,0" Content="Fertig" Click="OnDone" AutomationProperties.AutomationId="ColorDone" />
-          <Button x:Name="RemoveButton" Height="30" Margin="0,0,8,0" Padding="8,0" Content="Löschen" Click="OnRemove" AutomationProperties.AutomationId="ColorRemove" />
+          <Button DockPanel.Dock="Right" Height="30" Padding="8,0" Content="{theme:Tr 'Fertig', 'Done'}" Click="OnDone" AutomationProperties.AutomationId="ColorDone" />
+          <Button x:Name="RemoveButton" Height="30" Margin="0,0,8,0" Padding="8,0" Content="{theme:Tr 'Löschen', 'Delete'}" Click="OnRemove" AutomationProperties.AutomationId="ColorRemove" />
         </DockPanel>
       </StackPanel>
     </DockPanel>

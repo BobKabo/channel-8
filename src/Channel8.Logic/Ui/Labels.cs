@@ -9,6 +9,8 @@ public static class Labels
         return mode.Width * 9 == mode.Height * 16 ? $"{mode.Height}p{fps}" : $"{mode.Width}×{mode.Height} {fps}";
     }
 
+    public static string Percent(int value) => Translation.T($"{value} %", $"{value}%");
+
     /// <summary>Wie <see cref="ShortMode"/>, dazu das Pixelformat.</summary>
     public static string Mode(VideoMode mode) => $"{ShortMode(mode)} · {(mode.IsHdr ? "HDR" : mode.Pixel)}";
 }

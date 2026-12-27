@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Channel8.Logic;
 using Channel8.Logic.Ui;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8.Ui;
 
@@ -24,8 +25,8 @@ internal static class Menus
     {
         var settings = session.Settings;
         var devices = session.Engine.VideoDevices;
-        yield return Head("BILD");
-        yield return Item("Video_Auto", "Automatisch", settings.VideoDeviceId is null, () => ChooseVideo(session, null));
+        yield return Head(T("BILD", "PICTURE"));
+        yield return Item("Video_Auto", T("Automatisch", "Automatic"), settings.VideoDeviceId is null, () => ChooseVideo(session, null));
         foreach (var item in Videos(session, captureCard: true))
         {
             yield return item;
@@ -33,10 +34,10 @@ internal static class Menus
 
         if (settings.VideoDeviceId is not null && devices.All(d => d.Id != settings.VideoDeviceId))
         {
-            yield return new MenuItem { Header = $"{settings.VideoDeviceName ?? "Gewählte Karte"} (nicht angesteckt)", IsChecked = true, IsEnabled = false };
+            yield return new MenuItem { Header = $"{settings.VideoDeviceName ?? T("Gewählte Karte", "Chosen card")} {T("(nicht angesteckt)", "(not plugged in)")}", IsChecked = true, IsEnabled = false };
         }
 
-        yield return Head("TON");
+        yield return Head(T("TON", "SOUND"));
         foreach (var item in AudioInputs(session))
         {
             yield return item;
@@ -44,22 +45,22 @@ internal static class Menus
 
         if (devices.Any(d => !d.IsCaptureCard))
         {
-            yield return Head("WEITERE GERÄTE");
+            yield return Head(T("WEITERE GERÄTE", "OTHER DEVICES"));
             foreach (var item in Videos(session, captureCard: false))
             {
                 yield return item;
             }
         }
 
-        yield return Head("NICHT DABEI?");
-        yield return Item("SearchAgain", "Neu suchen", false, session.Engine.Retry);
+        yield return Head(T("NICHT DABEI?", "NOT LISTED?"));
+        yield return Item("SearchAgain", T("Neu suchen", "Search again"), false, session.Engine.Retry);
     }
 
     public static IEnumerable<MenuItem> AudioInputs(Session session)
     {
         var chosen = session.Settings.AudioInputId;
-        yield return Item("Audio_Match", "Passend zum Bild", chosen is null, () => Choose(null));
-        yield return Item("Audio_None", "Kein Ton", chosen is "", () => Choose(""));
+        yield return Item("Audio_Match", T("Passend zum Bild", "Match the picture"), chosen is null, () => Choose(null));
+        yield return Item("Audio_None", T("Kein Ton", "No sound"), chosen is "", () => Choose(""));
         foreach (var (index, device) in session.Engine.AudioInputs.Index())
         {
             yield return Item($"Audio_{index}", device.Name, chosen == device.Id, () => Choose(device.Id));
@@ -71,7 +72,7 @@ internal static class Menus
     public static IEnumerable<MenuItem> AudioOutputs(Session session)
     {
         var chosen = session.Settings.AudioOutputId;
-        yield return Item("Output_Default", "Windows-Standard", chosen is null, () => Choose(null));
+        yield return Item("Output_Default", T("Windows-Standard", "Windows default"), chosen is null, () => Choose(null));
         foreach (var (index, device) in session.Engine.AudioOutputs.Index())
         {
             yield return Item($"Output_{index}", device.Name, chosen == device.Id, () => Choose(device.Id));
@@ -83,7 +84,7 @@ internal static class Menus
     public static IEnumerable<MenuItem> Modes(Session session)
     {
         var chosen = session.Settings.Mode;
-        yield return Item("Mode_Auto", "Automatisch", chosen is null, () => Choose(null));
+        yield return Item("Mode_Auto", T("Automatisch", "Automatic"), chosen is null, () => Choose(null));
         foreach (var (index, mode) in session.Engine.Modes.Index())
         {
             yield return Item($"Mode_{index}", Labels.Mode(mode), chosen == mode, () => Choose(mode));
@@ -99,7 +100,7 @@ internal static class Menus
     public static IEnumerable<MenuItem> FullscreenMonitors(Session session)
     {
         var chosen = session.Settings.FullscreenMonitor;
-        yield return Item("Monitor_Same", "Wo das Fenster ist", chosen is null, () => Choose(null));
+        yield return Item("Monitor_Same", T("Wo das Fenster ist", "Where the window is"), chosen is null, () => Choose(null));
         foreach (var (index, monitor) in Monitors.All().Index())
         {
             yield return Item($"Monitor_{index}", monitor.Label, chosen == monitor.Name, () => Choose(monitor.Name));

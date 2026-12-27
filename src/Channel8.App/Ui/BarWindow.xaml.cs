@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Channel8.Logic;
 using Channel8.Logic.Ui;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8.Ui;
 
@@ -27,13 +28,14 @@ internal sealed partial class BarWindow : OverlayWindow
         var (settings, status) = (_session.Settings, _session.Engine.Status);
         var running = status.State == EngineState.Running;
 
-        SourceText.Text = status.DeviceName ?? settings.VideoDeviceName ?? "Quelle wählen";
-        AutomationProperties.SetName(SourceButton, $"Quelle: {SourceText.Text}");
+        SourceText.Text = status.DeviceName ?? settings.VideoDeviceName ?? T("Quelle wählen", "Choose source");
+        AutomationProperties.SetName(SourceButton, $"{T("Quelle", "Source")}: {SourceText.Text}");
         FormatText.Text = !running || status.Mode is not { } mode ? ""
-            : Labels.ShortMode(mode) + (status.AudioRunning ? "" : " · kein Ton");
+            : Labels.ShortMode(mode) + (status.AudioRunning ? "" : T(" · kein Ton", " · no sound"));
 
         HdrBadge.Visibility = running && status.HdrInput ? Visibility.Visible : Visibility.Collapsed;
-        HdrBadge.ToolTip = status.HdrOutput ? "HDR ist an" : "Die Konsole schickt HDR, dein Monitor zeigt es ohne HDR";
+        HdrBadge.ToolTip = status.HdrOutput ? T("HDR ist an", "HDR is on")
+            : T("Die Konsole schickt HDR, dein Monitor zeigt es ohne HDR", "The console sends HDR, your monitor shows it without HDR");
         var hdrColor = status.HdrOutput ? "SignalBright" : "Muted";
         HdrText.SetResourceReference(TextBlock.ForegroundProperty, hdrColor);
         HdrBadge.SetResourceReference(Border.BorderBrushProperty, hdrColor);
@@ -42,19 +44,19 @@ internal sealed partial class BarWindow : OverlayWindow
         VolumeSlider.Value = settings.Volume;
         _refreshing = false;
         VolumeSlider.Opacity = settings.Muted ? 0.4 : 1;
-        VolumeText.Text = settings.Muted ? "stumm" : $"{settings.Volume} %";
+        VolumeText.Text = settings.Muted ? T("stumm", "muted") : Labels.Percent(settings.Volume);
         MuteIcon.Data = Shape(settings.Muted || settings.Volume == 0 ? "IconMuted" : "IconSound");
-        SetLabel(MuteButton, settings.Muted ? "Ton an" : "Stumm", "M");
+        SetLabel(MuteButton, settings.Muted ? T("Ton an", "Unmute") : T("Stumm", "Mute"), "M");
 
         var updater = _main.Updater;
         UpdateButton.Visibility = updater.Available is null ? Visibility.Collapsed : Visibility.Visible;
         UpdateButton.IsEnabled = updater.Percent is null;
-        UpdateButton.Content = updater.Percent is { } percent ? $"Lädt {percent} %" : updater.Failed ? "Nochmal versuchen" : "Update";
-        UpdateButton.ToolTip = updater.Failed ? "Das Update ging nicht. Ist das Internet da?"
-            : $"Version {updater.Available?.Version} ist da. Channel 8 startet dafür kurz neu.";
+        UpdateButton.Content = updater.Percent is { } percent ? $"{T("Lädt", "Loading")} {Labels.Percent(percent)}" : updater.Failed ? T("Nochmal versuchen", "Try again") : "Update";
+        UpdateButton.ToolTip = updater.Failed ? T("Das Update ging nicht. Ist das Internet da?", "The update did not work. Are you online?")
+            : T($"Version {updater.Available?.Version} ist da. Channel 8 startet dafür kurz neu.", $"Version {updater.Available?.Version} is available. Channel 8 will restart briefly.");
 
         FullscreenIcon.Data = Shape(_main.IsFullscreen ? "IconWindowed" : "IconFullscreen");
-        SetLabel(FullscreenButton, _main.IsFullscreen ? "Vollbild verlassen" : "Vollbild", "F11");
+        SetLabel(FullscreenButton, _main.IsFullscreen ? T("Vollbild verlassen", "Exit fullscreen") : T("Vollbild", "Fullscreen"), "F11");
     }
 
     public void OpenSourceMenu() => Menus.Open(_main, SourceButton, "SourceMenu", Menus.Sources(_session), PlacementMode.Top);

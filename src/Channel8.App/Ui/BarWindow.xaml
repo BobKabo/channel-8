@@ -2,7 +2,7 @@
                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                   xmlns:ui="clr-namespace:Channel8.Ui" xmlns:theme="clr-namespace:Channel8.Theme"
-                  Title="Leiste" AutomationProperties.AutomationId="BarWindow">
+                  Title="{theme:Tr 'Leiste', 'Bar'}" AutomationProperties.AutomationId="BarWindow">
   <ContentControl Style="{DynamicResource BarFrame}">
     <DockPanel LastChildFill="True">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -12,11 +12,11 @@
           <Path x:Name="MuteIcon" Style="{StaticResource Icon}" />
         </Button>
         <theme:SegmentSlider x:Name="VolumeSlider" Width="150" Margin="10,0" Maximum="100" SmallChange="5" LargeChange="10"
-                             ValueChanged="OnVolume" AutomationProperties.AutomationId="VolumeSlider" AutomationProperties.Name="Lautstärke" />
+                             ValueChanged="OnVolume" AutomationProperties.AutomationId="VolumeSlider" AutomationProperties.Name="{theme:Tr 'Lautstärke', 'Volume'}" />
         <TextBlock x:Name="VolumeText" Width="48" Margin="0,0,14,0" VerticalAlignment="Center" FontSize="13"
                    AutomationProperties.AutomationId="VolumeText" />
-        <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" Margin="0,0,8,0" Click="OnSettings" ToolTip="Einstellungen (Strg+,)"
-                AutomationProperties.AutomationId="SettingsButton" AutomationProperties.Name="Einstellungen">
+        <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" Margin="0,0,8,0" Click="OnSettings" ToolTip="{theme:Tr 'Einstellungen (Strg+,)', 'Settings (Ctrl+,)'}"
+                AutomationProperties.AutomationId="SettingsButton" AutomationProperties.Name="{theme:Tr 'Einstellungen', 'Settings'}">
           <Path Style="{StaticResource Icon}" Data="{StaticResource IconSettings}" />
         </Button>
         <Button x:Name="FullscreenButton" Style="{StaticResource IconButton}" Click="OnFullscreen" AutomationProperties.AutomationId="FullscreenButton">
@@ -32,7 +32,7 @@
                 Visibility="Collapsed">
           <TextBlock x:Name="HdrText" Text="HDR" FontSize="11.5" FontWeight="Bold" AutomationProperties.AutomationId="HdrBadge" />
         </Border>
-        <Button x:Name="SourceButton" MaxWidth="290" Click="OnSource" ToolTip="Quelle wählen (Q)" AutomationProperties.AutomationId="SourceButton">
+        <Button x:Name="SourceButton" MaxWidth="290" Click="OnSource" ToolTip="{theme:Tr 'Quelle wählen (Q)', 'Choose source (Q)'}" AutomationProperties.AutomationId="SourceButton">
           <DockPanel>
             <Path DockPanel.Dock="Left" Style="{StaticResource Icon}" Data="{StaticResource IconSource}" />
             <Path DockPanel.Dock="Right" Style="{StaticResource Icon}" Data="{StaticResource IconDown}" />

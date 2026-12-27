@@ -5,6 +5,7 @@ using Channel8.Logic;
 using Channel8.Logic.Ui;
 using Channel8.Theme;
 using Channel8.Ui;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8;
 
@@ -34,6 +35,7 @@ internal sealed partial class App : Application
             }
         }
 
+        var windows = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("de-DE");
         DispatcherUnhandledException += OnUnhandled;
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Log.Write($"Absturz: {a.ExceptionObject}");
@@ -43,8 +45,8 @@ internal sealed partial class App : Application
 
         var demo = DemoOptions.Parse(e.Args);
         _session = new Session(CreateEngine(demo), new SettingsStore(Path.Combine(Log.DataFolder, demo.Enabled ? "einstellungen-demo.json" : "einstellungen.json")));
-        Designs.Apply(_session.Settings);
-        _session.Changed += () => Designs.Apply(_session.Settings);
+        ApplyLook();
+        _session.Changed += ApplyLook;
         var updater = new Updater();
         if (!demo.Enabled)
         {
@@ -60,6 +62,12 @@ internal sealed partial class App : Application
         ThreadPool.RegisterWaitForSingleObject(_showEvent, (_, _) => Dispatcher.BeginInvoke(window.BringToFront), null, -1, false);
         SessionEnding += (_, _) => window.Close();
         window.Show();
+
+        void ApplyLook()
+        {
+            Translation.Current = Resolve(_session.Settings.Language, windows);
+            Designs.Apply(_session.Settings);
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -94,7 +102,7 @@ internal sealed partial class App : Application
         }
 
         _crashed = true;
-        MessageBox.Show($"Channel 8 muss leider schließen. Starte es einfach neu.\n\nWas passiert ist, steht hier:\n{Log.FilePath}",
+        MessageBox.Show(T("Channel 8 muss leider schließen. Starte es einfach neu.\n\nWas passiert ist, steht hier:", "Channel 8 has to close. Just start it again.\n\nWhat happened is written here:") + $"\n{Log.FilePath}",
             "Channel 8", MessageBoxButton.OK, MessageBoxImage.Error);
         Shutdown(1);
     }

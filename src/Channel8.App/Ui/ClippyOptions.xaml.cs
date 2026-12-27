@@ -6,13 +6,13 @@ using System.Windows.Media;
 using Channel8.Logic;
 using Channel8.Logic.Ui;
 using Channel8.Theme;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8.Ui;
 
 /// <summary>Was man am Design Clippy einstellen kann: Farbverlauf und Akzentfarbe.</summary>
 internal sealed partial class ClippyOptions : UserControl
 {
-    private const string Import = "Aus Clippy übernehmen";
 
     private static readonly string ClippyFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClipManager", "settings.json");
@@ -32,10 +32,11 @@ internal sealed partial class ClippyOptions : UserControl
                 Style = (Style)Resources["Preset"], GroupName = "Vorlage",
                 Background = new LinearGradientBrush(Backdrop.Stops([.. preset.Colors.Select(Rgb.Parse)]), new(start.X, start.Y), new(end.X, end.Y)),
             };
-            Describe(button, $"Preset_{index}", $"Vorlage {preset.Name}");
+            Describe(button, $"Preset_{index}", $"Vorlage {preset.Name}", $"Preset {preset.EnglishName}");
             button.Click += (_, _) => Change(Look with { Colors = preset.Colors, Angle = preset.Angle });
-            var name = new TextBlock { Style = (Style)FindResource("Small"), FontSize = 11, TextAlignment = TextAlignment.Center, Margin = new(0, 0, 0, 4),
-                Text = preset.Name.Replace("untergang", "\u00ADuntergang") }; // weiches Trennzeichen, sonst bricht das lange Wort irgendwo um
+            var name = new TextBlock { Style = (Style)FindResource("Small"), FontSize = 11, TextAlignment = TextAlignment.Center, Margin = new(0, 0, 0, 4) };
+            // weiches Trennzeichen, sonst bricht das lange Wort irgendwo um
+            TrExtension.Set(name, TextBlock.TextProperty, preset.Name.Replace("untergang", "\u00ADuntergang"), preset.EnglishName);
             PresetList.Children.Add(new StackPanel { Children = { button, name } });
         }
 
@@ -68,16 +69,17 @@ internal sealed partial class ClippyOptions : UserControl
         AngleSlider.Value = look.Angle;
         AngleText.Text = $"{look.Angle}°";
         StrengthSlider.Value = look.Strength;
-        StrengthText.Text = $"{look.Strength} %";
+        StrengthText.Text = Labels.Percent(look.Strength);
 
         AccentGradient.IsChecked = look.Accent == AccentSource.Gradient;
         AccentWindows.IsChecked = look.Accent == AccentSource.Windows;
         AccentText.Text = look.Accent switch
         {
-            AccentSource.Own => "Feste Farbe für Knöpfe, Regler und Ränder.",
-            AccentSource.Gradient when look.Gradient => "Knöpfe in der kräftigsten Farbe des Verlaufs, Ränder im ganzen Verlauf.",
-            AccentSource.Gradient => "Ohne Verlauf gilt die Farbe aus den Windows-Einstellungen.",
-            _ => "Die Farbe aus den Windows-Einstellungen.",
+            AccentSource.Own => T("Feste Farbe für Knöpfe, Regler und Ränder.", "A fixed color for buttons, sliders and borders."),
+            AccentSource.Gradient when look.Gradient => T("Knöpfe in der kräftigsten Farbe des Verlaufs, Ränder im ganzen Verlauf.",
+                "Buttons use the strongest color of the gradient, borders use all of it."),
+            AccentSource.Gradient => T("Ohne Verlauf gilt die Farbe aus den Windows-Einstellungen.", "Without a gradient, the color from Windows settings is used."),
+            _ => T("Die Farbe aus den Windows-Einstellungen.", "The color from Windows settings."),
         };
         Fill(AccentList, [.. ClippyLook.Accents, .. look.OwnAccents], AddAccentSwatch);
         foreach (var swatch in AccentList.Children.OfType<RadioButton>())
@@ -98,11 +100,11 @@ internal sealed partial class ClippyOptions : UserControl
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
-    private static void Describe(FrameworkElement element, string id, string name)
+    private static void Describe(FrameworkElement element, string id, string german, string english)
     {
         AutomationProperties.SetAutomationId(element, id);
-        AutomationProperties.SetName(element, name);
-        element.ToolTip = name;
+        TrExtension.Set(element, AutomationProperties.NameProperty, german, english);
+        TrExtension.Set(element, ToolTipProperty, german, english);
     }
 
     /// <summary>
@@ -130,7 +132,7 @@ internal sealed partial class ClippyOptions : UserControl
 
             swatch.Tag = color;
             swatch.Background = new SolidColorBrush(Rgb.Parse(color).ToColor());
-            Describe(swatch, swatch is RadioButton ? $"Accent_{index}" : $"Color_{index}", $"Farbe {index + 1}: {color}");
+            Describe(swatch, swatch is RadioButton ? $"Accent_{index}" : $"Color_{index}", $"Farbe {index + 1}: {color}", $"Color {index + 1}: {color}");
         }
     }
 
@@ -259,9 +261,9 @@ internal sealed partial class ClippyOptions : UserControl
         }
 
         ImportButton.MinWidth = ImportButton.ActualWidth; // sonst rutscht „Zurücksetzen“ unter die Maus
-        ImportButton.Content = look is null ? "Ging nicht" : "Übernommen";
+        ImportButton.Content = look is null ? T("Ging nicht", "Did not work") : T("Übernommen", "Imported");
         await Task.Delay(TimeSpan.FromSeconds(2));
-        ImportButton.Content = Import;
+        TrExtension.Set(ImportButton, ContentProperty, "Aus Clippy übernehmen", "Import from Clippy");
     }
 
     private void OnReset(object sender, RoutedEventArgs e) => Change(new() { OwnAccents = Look.OwnAccents });

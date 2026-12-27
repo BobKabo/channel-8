@@ -6,7 +6,7 @@ namespace Channel8.Logic;
 /// <summary>Woher die Akzentfarbe kommt. Ohne Verlauf heißt Gradient dasselbe wie Windows.</summary>
 public enum AccentSource { Gradient, Windows, Own }
 
-public sealed record ClippyPreset(string Name, IReadOnlyList<string> Colors, int Angle);
+public sealed record ClippyPreset(string Name, string EnglishName, IReadOnlyList<string> Colors, int Angle);
 
 /// <summary>Was man am Design Clippy einstellen kann. Farben immer als #RRGGBB.</summary>
 public sealed record ClippyLook
@@ -18,13 +18,13 @@ public sealed record ClippyLook
     /// <summary>Namen und Farbwerte wie in Clippy, damit man dort und hier dasselbe wählen kann.</summary>
     public static IReadOnlyList<ClippyPreset> Presets { get; } =
     [
-        new("Lila Nacht", ["#2B1055", "#7597DE"], 135),
-        new("Sonnenuntergang", ["#3A1C71", "#D76D77", "#FFAF7B"], 120),
-        new("Ozean", ["#0F2027", "#203A43", "#2C5364"], 90),
-        new("Neon", ["#FC466B", "#3F5EFB"], 45),
-        new("Wald", ["#0B3D2E", "#3A7D44", "#A8C686"], 160),
-        new("Glut", ["#200122", "#6F0000"], 90),
-        new("Pink", ["#41295A", "#FF5FA2"], 135),
+        new("Lila Nacht", "Purple Night", ["#2B1055", "#7597DE"], 135),
+        new("Sonnenuntergang", "Sunset", ["#3A1C71", "#D76D77", "#FFAF7B"], 120),
+        new("Ozean", "Ocean", ["#0F2027", "#203A43", "#2C5364"], 90),
+        new("Neon", "Neon", ["#FC466B", "#3F5EFB"], 45),
+        new("Wald", "Forest", ["#0B3D2E", "#3A7D44", "#A8C686"], 160),
+        new("Glut", "Embers", ["#200122", "#6F0000"], 90),
+        new("Pink", "Pink", ["#41295A", "#FF5FA2"], 135),
     ];
 
     public static IReadOnlyList<string> Accents { get; } =

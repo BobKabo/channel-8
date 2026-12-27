@@ -11,6 +11,7 @@ public enum HdrMode { Off, On }
 /// <summary>Das Aussehen des Programms. Jeder Name ist auch der Name der XAML-Datei in Theme.</summary>
 public enum Design { Eyt, Clippy }
 
+public enum AppLanguage { German, English }
 public enum BlackLevel { Auto, Limited, Full }
 
 /// <summary>Ein Bildgerät. <paramref name="IsCaptureCard"/> = wahrscheinlich Karte statt Webcam.</summary>

@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Channel8.Logic.Ui;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8.Ui;
 
@@ -7,7 +8,7 @@ namespace Channel8.Ui;
 internal sealed record Monitor(string Name, PixelRect Bounds, PixelRect WorkArea, bool IsPrimary, double Hz)
 {
     public string Label =>
-        $"Monitor {Name.Replace(@"\\.\DISPLAY", "")} · {Bounds.Width}×{Bounds.Height} · {Hz:0} Hz{(IsPrimary ? " · Haupt" : "")}";
+        $"Monitor {Name.Replace(@"\\.\DISPLAY", "")} · {Bounds.Width}×{Bounds.Height} · {Hz:0} Hz{(IsPrimary ? T(" · Haupt", " · primary") : "")}";
 }
 
 internal static class Monitors

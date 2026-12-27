@@ -5,13 +5,12 @@ using System.Windows.Input;
 using Channel8.Logic;
 using Channel8.Logic.Ui;
 using Channel8.Theme;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8.Ui;
 
 internal sealed partial class SettingsWindow : OverlayWindow
 {
-    private const string CopyReport = "Bericht kopieren";
-
     private readonly MainWindow _main;
     private readonly Session _session;
     private bool _refreshing;
@@ -22,7 +21,6 @@ internal sealed partial class SettingsWindow : OverlayWindow
         _session = session;
         InitializeComponent();
         ClippyPanel.Attach(session);
-        CopyReportButton.Content = CopyReport;
         VersionText.Text = $"Channel 8 · Version {Updater.Current}";
     }
 
@@ -30,21 +28,22 @@ internal sealed partial class SettingsWindow : OverlayWindow
     {
         var (settings, engine) = (_session.Settings, _session.Engine);
         SetChoice(FormatButton, "Format", settings.Mode is { } mode ? Labels.Mode(mode)
-            : engine.Status.Mode is { } current ? $"Automatisch ({Labels.ShortMode(current)})" : "Automatisch");
-        SetChoice(AudioInputButton, "Toneingang", settings.AudioInputId switch
+            : engine.Status.Mode is { } current ? T("Automatisch", "Automatic") + $" ({Labels.ShortMode(current)})" : T("Automatisch", "Automatic"));
+        SetChoice(AudioInputButton, T("Toneingang", "Sound input"), settings.AudioInputId switch
         {
-            null => engine.Status.AudioName is { } name ? $"Passend ({name})" : "Passend zum Bild",
-            "" => "Kein Ton",
+            null => engine.Status.AudioName is { } name ? $"{T("Passend", "Matching")} ({name})" : T("Passend zum Bild", "Match the picture"),
+            "" => T("Kein Ton", "No sound"),
             var id => NameOf(engine.AudioInputs, id),
         });
-        SetChoice(AudioOutputButton, "Tonausgabe", settings.AudioOutputId is { } output ? NameOf(engine.AudioOutputs, output) : "Windows-Standard");
-        SetChoice(MonitorButton, "Monitor für das Vollbild", settings.FullscreenMonitor is { } monitor
-            ? Monitors.All().Find(m => m.Name == monitor)?.Label ?? "Nicht angeschlossen" : "Wo das Fenster ist");
+        SetChoice(AudioOutputButton, T("Tonausgabe", "Sound output"), settings.AudioOutputId is { } output ? NameOf(engine.AudioOutputs, output) : T("Windows-Standard", "Windows default"));
+        SetChoice(MonitorButton, T("Monitor für das Vollbild", "Monitor for fullscreen"), settings.FullscreenMonitor is { } monitor
+            ? Monitors.All().Find(m => m.Name == monitor)?.Label ?? T("Nicht angeschlossen", "Not connected") : T("Wo das Fenster ist", "Where the window is"));
 
         _refreshing = true;
         Check(settings.Hdr, HdrOff, HdrOn);
         Check(settings.Scale, ScaleFit, ScaleFill, ScaleOneToOne);
         Check(settings.BlackLevel, BlackAuto, BlackLimited, BlackFull);
+        Check(Current, LanguageGerman, LanguageEnglish);
         Check(settings.Design, DesignEyt, DesignClippy);
         StartFullscreenBox.IsChecked = settings.StartFullscreen;
         StatsBox.IsChecked = _main.StatsVisible;
@@ -75,7 +74,7 @@ internal sealed partial class SettingsWindow : OverlayWindow
 
     public void FocusFirst() => Keyboard.Focus(FormatButton);
 
-    private static string NameOf(IReadOnlyList<AudioDevice> devices, string id) => devices.FirstOrDefault(d => d.Id == id)?.Name ?? "Nicht angeschlossen";
+    private static string NameOf(IReadOnlyList<AudioDevice> devices, string id) => devices.FirstOrDefault(d => d.Id == id)?.Name ?? T("Nicht angeschlossen", "Not connected");
 
     private static void SetChoice(Button button, string label, string value)
     {
@@ -121,6 +120,8 @@ internal sealed partial class SettingsWindow : OverlayWindow
 
     private void OnDesign(object sender, RoutedEventArgs e) => Change(_session.Settings with { Design = Chosen<Design>(sender) }, apply: false);
 
+    private void OnLanguage(object sender, RoutedEventArgs e) => Change(_session.Settings with { Language = Chosen<AppLanguage>(sender) }, apply: false);
+
     private void OnDelay(object sender, RoutedPropertyChangedEventArgs<double> e) =>
         Change(_session.Settings with { AudioDelayMs = (int)Math.Round(e.NewValue) });
 
@@ -146,8 +147,8 @@ internal sealed partial class SettingsWindow : OverlayWindow
 
     private async void OnCopyReport(object sender, RoutedEventArgs e)
     {
-        CopyReportButton.Content = _main.CopyReport() ? "Kopiert" : "Ging nicht, nochmal versuchen";
+        CopyReportButton.Content = _main.CopyReport() ? T("Kopiert", "Copied") : T("Ging nicht, nochmal versuchen", "Did not work, try again");
         await Task.Delay(TimeSpan.FromSeconds(2));
-        CopyReportButton.Content = CopyReport;
+        TrExtension.Set(CopyReportButton, ContentProperty, "Bericht kopieren", "Copy report");
     }
 }

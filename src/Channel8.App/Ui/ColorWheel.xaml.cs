@@ -20,7 +20,6 @@ internal sealed partial class ColorWheel : UserControl
     {
         InitializeComponent();
         Picture.Source = Circle;
-        System.Windows.Automation.AutomationProperties.SetName(Disc, "Farbkreis");
     }
 
     public event Action<string>? Picked;

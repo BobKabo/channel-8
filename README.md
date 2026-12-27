@@ -1,5 +1,7 @@
 # Channel 8
 
+[English](README.en.md)
+
 Zeigt Bild und Ton einer Capture Card in einem Fenster oder im Vollbild, ohne OBS Studio. Gemacht für die AVerMedia Live Gamer ULTRA S (GC553Pro) und die Switch 2 unter Windows 11. Aufnehmen und Streamen kann Channel 8 nicht.
 
 eyt hat die erste Testversion mit der eigenen Karte ausprobiert, sie lief. Was genau geprüft ist und was nicht, steht in [docs/abnahme.md](docs/abnahme.md).
@@ -24,6 +26,10 @@ In den Einstellungen unter „Design“ stehen zwei zur Wahl: **eyt.to** und **C
 - **Aus Clippy übernehmen** holt die Farben aus einem installierten Clippy. Der Knopf erscheint nur, wenn es eins gibt
 
 ![Einstellungen mit dem Design Clippy](docs/design-clippy.png)
+
+## Sprache
+
+Deutsch und Englisch. Channel 8 nimmt die Sprache von Windows, umstellen geht in den Einstellungen unter „Sprache“. Protokoll und Bericht bleiben deutsch.
 
 ## Tasten
 

@@ -3,7 +3,7 @@
                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                   xmlns:ui="clr-namespace:Channel8.Ui" xmlns:theme="clr-namespace:Channel8.Theme"
                   xmlns:logic="clr-namespace:Channel8.Logic;assembly=Channel8.Logic"
-                  Title="Einstellungen" AutomationProperties.AutomationId="SettingsWindow">
+                  Title="{theme:Tr 'Einstellungen', 'Settings'}" AutomationProperties.AutomationId="SettingsWindow">
   <ui:OverlayWindow.Resources>
     <!-- Knopf, der eine Liste aufklappt. Der Inhalt ist der gewählte Name -->
     <Style x:Key="Choice" TargetType="Button" BasedOn="{StaticResource Block}">
@@ -23,65 +23,65 @@
   <Border BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
     <DockPanel>
       <DockPanel DockPanel.Dock="Top" Margin="20,12,12,8">
-        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Click="OnClosePanel" ToolTip="Schließen (Esc)"
-                AutomationProperties.AutomationId="ClosePanelButton" AutomationProperties.Name="Einstellungen schließen">
+        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Click="OnClosePanel" ToolTip="{theme:Tr 'Schließen (Esc)', 'Close (Esc)'}"
+                AutomationProperties.AutomationId="ClosePanelButton" AutomationProperties.Name="{theme:Tr 'Einstellungen schließen', 'Close settings'}">
           <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" />
         </Button>
-        <theme:Headline Style="{StaticResource Heading}" FontSize="22" VerticalAlignment="Center" Caption="Einstellungen" />
+        <theme:Headline Style="{StaticResource Heading}" FontSize="22" VerticalAlignment="Center" Caption="{theme:Tr 'Einstellungen', 'Settings'}" />
       </DockPanel>
       <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel x:Name="Cards" Margin="20,0,12,20" RequestBringIntoView="OnBringIntoView">
           <Border Style="{DynamicResource Card}" Margin="0,4,0,0">
             <StackPanel>
-              <theme:Headline Style="{StaticResource Heading}" Caption="Bild" />
+              <theme:Headline Style="{StaticResource Heading}" Caption="{theme:Tr 'Bild', 'Picture'}" />
               <TextBlock Style="{StaticResource Label}" Text="Format" />
               <Button x:Name="FormatButton" Style="{StaticResource Choice}" Click="OnFormat" AutomationProperties.AutomationId="FormatButton" />
               <TextBlock Style="{StaticResource Label}" Text="HDR" />
               <WrapPanel>
-                <RadioButton x:Name="HdrOff" Content="Aus" Tag="{x:Static logic:HdrMode.Off}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOff" AutomationProperties.Name="HDR aus" />
-                <RadioButton x:Name="HdrOn" Content="An" Tag="{x:Static logic:HdrMode.On}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOn" AutomationProperties.Name="HDR an" />
+                <RadioButton x:Name="HdrOff" Content="{theme:Tr 'Aus', 'Off'}" Tag="{x:Static logic:HdrMode.Off}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOff" AutomationProperties.Name="{theme:Tr 'HDR aus', 'HDR off'}" />
+                <RadioButton x:Name="HdrOn" Content="{theme:Tr 'An', 'On'}" Tag="{x:Static logic:HdrMode.On}" Checked="OnHdr" AutomationProperties.AutomationId="HdrOn" AutomationProperties.Name="{theme:Tr 'HDR an', 'HDR on'}" />
               </WrapPanel>
-              <TextBlock Style="{StaticResource Small}" Text="Nur einschalten, wenn die Konsole HDR ausgibt, sonst stimmen die Farben nicht. Die Karte schafft HDR bis 1080p60 oder 1440p30." />
-              <TextBlock Style="{StaticResource Label}" Text="Bildgröße" />
+              <TextBlock Style="{StaticResource Small}" Text="{theme:Tr 'Nur einschalten, wenn die Konsole HDR ausgibt, sonst stimmen die Farben nicht. Die Karte schafft HDR bis 1080p60 oder 1440p30.', 'Only turn this on if the console outputs HDR, otherwise the colors will be wrong. The card supports HDR up to 1080p60 or 1440p30.'}" />
+              <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Bildgröße', 'Picture size'}" />
               <WrapPanel>
-                <RadioButton x:Name="ScaleFit" Content="Einpassen" Tag="{x:Static logic:ScaleMode.Fit}" Checked="OnScale" AutomationProperties.AutomationId="ScaleFit" />
-                <RadioButton x:Name="ScaleFill" Content="Füllen" Tag="{x:Static logic:ScaleMode.Fill}" Checked="OnScale" AutomationProperties.AutomationId="ScaleFill" />
+                <RadioButton x:Name="ScaleFit" Content="{theme:Tr 'Einpassen', 'Fit'}" Tag="{x:Static logic:ScaleMode.Fit}" Checked="OnScale" AutomationProperties.AutomationId="ScaleFit" />
+                <RadioButton x:Name="ScaleFill" Content="{theme:Tr 'Füllen', 'Fill'}" Tag="{x:Static logic:ScaleMode.Fill}" Checked="OnScale" AutomationProperties.AutomationId="ScaleFill" />
                 <RadioButton x:Name="ScaleOneToOne" Content="1:1" Tag="{x:Static logic:ScaleMode.OneToOne}" Checked="OnScale" AutomationProperties.AutomationId="ScaleOneToOne" />
               </WrapPanel>
-              <TextBlock Style="{StaticResource Label}" Text="Schwarzwert" />
+              <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Schwarzwert', 'Black level'}" />
               <WrapPanel>
-                <RadioButton x:Name="BlackAuto" Content="Automatisch" Tag="{x:Static logic:BlackLevel.Auto}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackAuto" />
-                <RadioButton x:Name="BlackLimited" Content="Begrenzt" Tag="{x:Static logic:BlackLevel.Limited}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackLimited" />
-                <RadioButton x:Name="BlackFull" Content="Voll" Tag="{x:Static logic:BlackLevel.Full}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackFull" />
+                <RadioButton x:Name="BlackAuto" Content="{theme:Tr 'Automatisch', 'Automatic'}" Tag="{x:Static logic:BlackLevel.Auto}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackAuto" />
+                <RadioButton x:Name="BlackLimited" Content="{theme:Tr 'Begrenzt', 'Limited'}" Tag="{x:Static logic:BlackLevel.Limited}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackLimited" />
+                <RadioButton x:Name="BlackFull" Content="{theme:Tr 'Voll', 'Full'}" Tag="{x:Static logic:BlackLevel.Full}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackFull" />
               </WrapPanel>
-              <TextBlock Style="{StaticResource Small}" Text="Schwarz sieht grau aus: Begrenzt. Dunkles verschwindet: Voll." />
+              <TextBlock Style="{StaticResource Small}" Text="{theme:Tr 'Schwarz sieht grau aus: Begrenzt. Dunkles verschwindet: Voll.', 'Black looks gray: Limited. Dark details vanish: Full.'}" />
             </StackPanel>
           </Border>
 
           <Border Style="{DynamicResource Card}">
             <StackPanel>
-              <theme:Headline Style="{StaticResource Heading}" Caption="Ton" />
-              <TextBlock Style="{StaticResource Label}" Text="Eingang" />
+              <theme:Headline Style="{StaticResource Heading}" Caption="{theme:Tr 'Ton', 'Sound'}" />
+              <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Eingang', 'Input'}" />
               <Button x:Name="AudioInputButton" Style="{StaticResource Choice}" Click="OnAudioInput" AutomationProperties.AutomationId="AudioInputButton" />
-              <TextBlock Style="{StaticResource Label}" Text="Ausgabe" />
+              <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Ausgabe', 'Output'}" />
               <Button x:Name="AudioOutputButton" Style="{StaticResource Choice}" Click="OnAudioOutput" AutomationProperties.AutomationId="AudioOutputButton" />
-              <TextBlock Style="{StaticResource Label}" Text="Versatz" />
+              <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Versatz', 'Delay'}" />
               <DockPanel>
                 <TextBlock x:Name="DelayText" DockPanel.Dock="Right" Width="56" VerticalAlignment="Center" TextAlignment="Right" FontSize="13"
                            AutomationProperties.AutomationId="DelayText" />
                 <theme:SegmentSlider x:Name="DelaySlider" Maximum="200" TickFrequency="5" SmallChange="5" LargeChange="20" ValueChanged="OnDelay"
-                                     AutomationProperties.AutomationId="DelaySlider" AutomationProperties.Name="Versatz in Millisekunden" />
+                                     AutomationProperties.AutomationId="DelaySlider" AutomationProperties.Name="{theme:Tr 'Versatz in Millisekunden', 'Delay in milliseconds'}" />
               </DockPanel>
-              <TextBlock Style="{StaticResource Small}" Margin="0,5,0,0" Text="Nur erhöhen, wenn der Ton vor dem Bild kommt." />
+              <TextBlock Style="{StaticResource Small}" Margin="0,5,0,0" Text="{theme:Tr 'Nur erhöhen, wenn der Ton vor dem Bild kommt.', 'Only increase this if the sound is ahead of the picture.'}" />
             </StackPanel>
           </Border>
 
           <Border Style="{DynamicResource Card}">
             <StackPanel>
               <theme:Headline Style="{StaticResource Heading}" Caption="Start" />
-              <CheckBox x:Name="StartFullscreenBox" Margin="0,12,0,4" Content="Gleich im Vollbild starten" Checked="OnStartFullscreen" Unchecked="OnStartFullscreen"
+              <CheckBox x:Name="StartFullscreenBox" Margin="0,12,0,4" Content="{theme:Tr 'Gleich im Vollbild starten', 'Start in fullscreen'}" Checked="OnStartFullscreen" Unchecked="OnStartFullscreen"
                         AutomationProperties.AutomationId="StartFullscreenBox" />
-              <TextBlock Style="{StaticResource Label}" Text="Monitor für das Vollbild" />
+              <TextBlock Style="{StaticResource Label}" Text="{theme:Tr 'Monitor für das Vollbild', 'Monitor for fullscreen'}" />
               <Button x:Name="MonitorButton" Style="{StaticResource Choice}" Click="OnMonitor" AutomationProperties.AutomationId="MonitorButton" />
             </StackPanel>
           </Border>
@@ -99,9 +99,19 @@
 
           <Border Style="{DynamicResource Card}">
             <StackPanel>
-              <theme:Headline Style="{StaticResource Heading}" Caption="Hilfe" />
-              <CheckBox x:Name="StatsBox" Margin="0,12,0,12" Content="Messwerte zeigen (F3)" Checked="OnStats" Unchecked="OnStats" AutomationProperties.AutomationId="StatsBox" />
-              <Button x:Name="CopyReportButton" HorizontalAlignment="Left" Click="OnCopyReport" AutomationProperties.AutomationId="CopyReportButton" />
+              <theme:Headline Style="{StaticResource Heading}" Caption="{theme:Tr 'Sprache', 'Language'}" />
+              <WrapPanel Margin="0,10,0,0">
+                <RadioButton x:Name="LanguageGerman" Content="Deutsch" Tag="{x:Static logic:AppLanguage.German}" Checked="OnLanguage" AutomationProperties.AutomationId="LanguageGerman" />
+                <RadioButton x:Name="LanguageEnglish" Content="English" Tag="{x:Static logic:AppLanguage.English}" Checked="OnLanguage" AutomationProperties.AutomationId="LanguageEnglish" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{DynamicResource Card}">
+            <StackPanel>
+              <theme:Headline Style="{StaticResource Heading}" Caption="{theme:Tr 'Hilfe', 'Help'}" />
+              <CheckBox x:Name="StatsBox" Margin="0,12,0,12" Content="{theme:Tr 'Messwerte zeigen (F3)', 'Show statistics (F3)'}" Checked="OnStats" Unchecked="OnStats" AutomationProperties.AutomationId="StatsBox" />
+              <Button x:Name="CopyReportButton" HorizontalAlignment="Left" Content="{theme:Tr 'Bericht kopieren', 'Copy report'}" Click="OnCopyReport" AutomationProperties.AutomationId="CopyReportButton" />
               <TextBlock x:Name="VersionText" Style="{StaticResource Small}" Margin="0,12,0,0" AutomationProperties.AutomationId="VersionText" />
             </StackPanel>
           </Border>

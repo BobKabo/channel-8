@@ -10,6 +10,7 @@ using System.Windows.Threading;
 using Channel8.Logic;
 using Channel8.Logic.Ui;
 using Channel8.Theme;
+using static Channel8.Logic.Ui.Translation;
 
 namespace Channel8.Ui;
 
@@ -31,6 +32,7 @@ internal sealed partial class MainWindow : Window
     private readonly Backdrop _backdrop;
     private Overlays? _overlays;
     private EngineStatus? _shownStatus;
+    private AppLanguage _shownLanguage;
     private StateAction _stateAction;
     private TimeSpan _lastKey;
 
@@ -296,8 +298,8 @@ internal sealed partial class MainWindow : Window
     private void Begin()
     {
         _overlays = new(new(this), new(this, _session), new(this, _session),
-            new(this, "VolumeNote", "Lautstärke", NotePlace.Bottom), new(this, "StatsNote", "Messwerte", NotePlace.BottomLeft, "StatsFont"),
-            new(this, "HintNote", "Hinweis", NotePlace.Top), new(this, "ProtectedNote", "Hinweis zum schwarzen Bild", NotePlace.Top));
+            new(this, "VolumeNote", T("Lautstärke", "Volume"), NotePlace.Bottom), new(this, "StatsNote", T("Messwerte", "Statistics"), NotePlace.BottomLeft, "StatsFont"),
+            new(this, "HintNote", T("Hinweis", "Hint"), NotePlace.Top), new(this, "ProtectedNote", T("Hinweis zum schwarzen Bild", "About the black picture"), NotePlace.Top));
         FocusPicture();
 
         Picture.SetPicture(_session.Settings.Scale, null);
@@ -326,9 +328,9 @@ internal sealed partial class MainWindow : Window
 
         var status = _session.Engine.Status;
         Picture.SetPicture(_session.Settings.Scale, status.Mode);
-        if (status != _shownStatus)
+        if (status != _shownStatus || Current != _shownLanguage)
         {
-            _shownStatus = status;
+            (_shownStatus, _shownLanguage) = (status, Current);
             ShowState(status, o);
         }
 
@@ -367,12 +369,13 @@ internal sealed partial class MainWindow : Window
         if (playing && !status.MaybeProtected && !_session.Settings.HintShown)
         {
             _session.Change(_session.Settings with { HintShown = true }, apply: false);
-            o.Hint.Open("Maus bewegen: Leiste · Mausrad: Ton · F11: Vollbild", NoteArea(), TimeSpan.FromSeconds(5));
+            o.Hint.Open(T("Maus bewegen: Leiste · Mausrad: Ton · F11: Vollbild", "Move mouse: bar · Mouse wheel: volume · F11: fullscreen"), NoteArea(), TimeSpan.FromSeconds(5));
         }
 
         if (playing && status.MaybeProtected)
         {
-            o.Protected.Open("Schon länger schwarz und still. Manche Apps sperren die Aufnahme, Spiele meist nicht.", NoteArea());
+            o.Protected.Open(T("Schon länger schwarz und still. Manche Apps sperren die Aufnahme, Spiele meist nicht.",
+                "Black and silent for a while. Some apps block capturing, games usually do not."), NoteArea());
         }
         else if (o.Protected.IsOpen)
         {
@@ -388,21 +391,21 @@ internal sealed partial class MainWindow : Window
     }
 
     private void ShowVolume() => _overlays?.Volume.Open(
-        _session.Settings.Muted ? "Ton stumm" : $"Ton {_session.Settings.Volume} %", NoteArea(), TimeSpan.FromSeconds(1));
+        _session.Settings.Muted ? T("Ton stumm", "Sound muted") : $"{T("Ton", "Sound")} {Labels.Percent(_session.Settings.Volume)}", NoteArea(), TimeSpan.FromSeconds(1));
 
     private void ShowStats()
     {
         var s = _session.Engine.GetStats();
-        _overlays?.Stats.Open($"""
-            Bilder von der Karte  {s.FramesPerSecond:0.0} fps
-            Bilder gezeichnet     {s.RenderFps:0.0} fps
-            Zu spät               {s.LaggedFrames}
-            Bildabstand (99 %)    {s.FrameGapP99Ms:0.0} ms
-            Tonpuffer             {s.AudioBufferMs:0} ms
-            Ton-Drift             {s.AudioDriftPpm:+0;-0;0} ppm
-            Tonaussetzer          {s.AudioDropouts}
-            Neu verbunden         {s.Reconnects}
-            """, NoteArea());
+        _overlays?.Stats.Open(string.Create(Culture, $"""
+            {T("Bilder von der Karte", "Frames from the card"),-20}  {s.FramesPerSecond:0.0} fps
+            {T("Bilder gezeichnet", "Frames drawn"),-20}  {s.RenderFps:0.0} fps
+            {T("Zu spät", "Late"),-20}  {s.LaggedFrames}
+            {T("Bildabstand (99 %)", "Frame gap (99%)"),-20}  {s.FrameGapP99Ms:0.0} ms
+            {T("Tonpuffer", "Sound buffer"),-20}  {s.AudioBufferMs:0} ms
+            {T("Ton-Drift", "Sound drift"),-20}  {s.AudioDriftPpm:+0;-0;0} ppm
+            {T("Tonaussetzer", "Sound dropouts"),-20}  {s.AudioDropouts}
+            {T("Neu verbunden", "Reconnects"),-20}  {s.Reconnects}
+            """), NoteArea());
     }
 
     private void OnPointerMoved()
@@ -574,9 +577,8 @@ internal sealed partial class MainWindow : Window
 
     private async void OnStateReport(object sender, RoutedEventArgs e)
     {
-        var before = StateReportButton.Content;
-        StateReportButton.Content = CopyReport() ? "Kopiert" : "Ging nicht, nochmal versuchen";
+        StateReportButton.Content = CopyReport() ? T("Kopiert", "Copied") : T("Ging nicht, nochmal versuchen", "Did not work, try again");
         await Task.Delay(TimeSpan.FromSeconds(2));
-        StateReportButton.Content = before;
+        TrExtension.Set(StateReportButton, ContentProperty, "Bericht kopieren", "Copy report");
     }
 }

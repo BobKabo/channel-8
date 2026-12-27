@@ -6,7 +6,7 @@
         Background="Black" Foreground="{DynamicResource Text}" FontFamily="{DynamicResource Font}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AutomationProperties.AutomationId="MainWindow">
   <Grid x:Name="Root" Focusable="True" FocusVisualStyle="{x:Null}">
-    <ui:Stage x:Name="Picture" Visibility="Hidden" AutomationProperties.AutomationId="Picture" AutomationProperties.Name="Bild der Karte" />
+    <ui:Stage x:Name="Picture" Visibility="Hidden" AutomationProperties.AutomationId="Picture" AutomationProperties.Name="{theme:Tr 'Bild der Karte', 'Picture from the card'}" />
 
     <!-- Statt des Bildes: was los ist und was zu tun ist -->
     <Grid x:Name="StateView" Background="{DynamicResource StateBackdrop}">
@@ -29,7 +29,7 @@
                      AutomationProperties.AutomationId="StateText" />
           <WrapPanel x:Name="StateButtons" Margin="0,28,0,0">
             <Button x:Name="StateButton" Style="{StaticResource Primary}" Margin="0,0,12,0" Click="OnStateButton" AutomationProperties.AutomationId="StateButton" />
-            <Button x:Name="StateReportButton" Height="{DynamicResource PrimaryHeight}" Padding="16,0" Content="Bericht kopieren" Click="OnStateReport"
+            <Button x:Name="StateReportButton" Height="{DynamicResource PrimaryHeight}" Padding="16,0" Content="{theme:Tr 'Bericht kopieren', 'Copy report'}" Click="OnStateReport"
                     AutomationProperties.AutomationId="StateReportButton" />
           </WrapPanel>
         </StackPanel>

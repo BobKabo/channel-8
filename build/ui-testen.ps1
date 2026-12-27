@@ -187,7 +187,7 @@ function Abschnitt([string] $name, [string[]] $schalter, [scriptblock] $tue) {
 # Festes Fenster, denn der Testrechner hat einen kleinen Bildschirm (1024x768)
 Remove-Item $daten -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $daten | Out-Null
-$fenster = '{ "WindowLeft": 30, "WindowTop": 30, "WindowWidth": 940, "WindowHeight": 640 }'
+$fenster = '{ "WindowLeft": 30, "WindowTop": 30, "WindowWidth": 940, "WindowHeight": 640, "Language": "German" }'
 $fenster | Set-Content $echteDatei, $demoDatei -Encoding utf8NoBOM
 
 # Zuerst der echte Kern: Lädt er nicht, ist alles andere egal. Ohne Karte muss genau das dastehen, was eyt ohne Karte sieht
@@ -338,6 +338,19 @@ foreach ($z in $titel.Keys) {
         Pruefe (Warte { (Hole StateTitle).Current.Name -eq $titel[$z] } 5) "${z}: $((Hole StateTitle).Current.Name)"
         Start-Sleep -Milliseconds 500; Foto "zustand-$z"
     }
+}
+
+# Umschalten im laufenden Programm, dann merken. Ohne Eintrag gilt die Sprache von Windows
+Abschnitt 'englisch' @('--demo') {
+    LeisteDruecke SettingsButton
+    Klicke LanguageEnglish
+    Pruefe (Warte { (Gespeichert Language) -eq 'English' -and (Hole FullscreenButton).Current.Name -eq 'Fullscreen' -and
+        (Hole HdrOff).Current.Name -eq 'HDR off' } 3) 'Englisch wirkt sofort und wird gespeichert'
+    Start-Sleep -Milliseconds 500; Foto '11-englisch-einstellungen'
+}
+Abschnitt 'englisch-kein-signal' @('--demo', '--zustand=NoSignal') {
+    Pruefe (Warte { (Hole StateTitle).Current.Name -eq 'NO SIGNAL' } 5) "Startet auf Englisch: $((Hole StateTitle).Current.Name)"
+    Start-Sleep -Milliseconds 500; Foto '12-englisch-kein-signal'
 }
 
 # Kaputte Einstellungen dürfen den Start nicht verhindern

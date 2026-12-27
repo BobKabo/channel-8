@@ -83,6 +83,7 @@ public sealed class SettingsStore(string path)
             Hdr = Enum.IsDefined(s.Hdr) ? s.Hdr : standard.Hdr,
             BlackLevel = Enum.IsDefined(s.BlackLevel) ? s.BlackLevel : standard.BlackLevel,
             Scale = Enum.IsDefined(s.Scale) ? s.Scale : standard.Scale,
+            Language = s.Language is { } language && Enum.IsDefined(language) ? language : null,
             Design = Enum.IsDefined(s.Design) ? s.Design : standard.Design,
             Clippy = (s.Clippy ?? standard.Clippy).Repair(),
             Volume = Math.Clamp(s.Volume, 0, 100),

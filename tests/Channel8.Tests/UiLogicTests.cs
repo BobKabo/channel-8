@@ -3,6 +3,7 @@ using Channel8.Logic.Ui;
 
 namespace Channel8.Tests;
 
+[Collection(TranslationTests.Collection)] // Die Sprache gilt für den ganzen Prozess
 public class UiLogicTests
 {
     [Theory]

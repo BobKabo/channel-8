@@ -12,7 +12,19 @@ Bleibt das Bild bei Spielen oder Filmen schwarz, ist es vielleicht kopiergeschü
 
 Protokoll und Einstellungen: %LocalAppData%\Channel8
 
-LIZENZEN
+ENGLISH
+
+Shows picture and sound of your capture card, no OBS needed. The language follows Windows, you can change it in the settings.
+First start: extract the whole ZIP and run Channel8.exe from the new folder, not from inside the ZIP.
+If Windows says "Windows protected your PC": "More info", then "Run anyway". The program is not signed.
+
+No picture? Close OBS, RECentral and other programs, only one program can use the card at a time.
+No access? Windows Settings, Privacy & security, Camera: turn on "Let desktop apps access your camera".
+No sound? Same thing under "Microphone", because Windows treats the sound of the card as a recording device.
+If the picture stays black in games or movies, it may be copy-protected (HDCP). That cannot be bypassed here.
+
+LIZENZEN / LICENSES
+Channel 8 is licensed under the GNU GPL version 2 (see LICENSE.txt), without any warranty.
 Channel 8 steht unter der GNU GPL Version 2 (Datei LICENSE.txt in diesem Ordner). Ohne jede Gewährleistung.
 Quelltext: https://github.com/BobKabo/channel-8
 Stand: @COMMIT@

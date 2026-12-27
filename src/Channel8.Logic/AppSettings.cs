@@ -28,6 +28,9 @@ public sealed record AppSettings
     /// <summary>Ton später abspielen, 0 bis 200 ms.</summary>
     public int AudioDelayMs { get; init; }
 
+    /// <summary>null = wie Windows.</summary>
+    public AppLanguage? Language { get; init; }
+
     public Design Design { get; init; } = Design.Eyt;
 
     /// <summary>Gilt nur beim Design Clippy, bleibt beim Umschalten aber erhalten.</summary>
