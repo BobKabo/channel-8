@@ -83,16 +83,16 @@ de.ConfirmUninstall=Willst du %1 wirklich entfernen?
 
 en.PrivilegesRequiredOverrideInstruction=Who should %1 be installed for?
 en.WelcomeLabel1=Welcome to Channel 8
-en.WelcomeLabel2=This will install [name/ver] on your PC.%n%nChannel 8 shows picture and sound of your capture card. Open it, done.
+en.WelcomeLabel2=This will install [name/ver] on your PC.%n%nChannel 8 shows the picture and plays the sound from your capture card. Just open it.
 en.FinishedHeadingLabel=Channel 8 is installed
 en.FinishedLabel=Channel 8 tells you about new versions: an "Update" button then appears in the bar at the bottom.
 en.FinishedLabelNoIcons=Channel 8 tells you about new versions: an "Update" button then appears in the bar at the bottom.
 
 [CustomMessages]
 de.DesktopIcon=Symbol auf dem &Desktop
-en.DesktopIcon=Icon on the &desktop
+en.DesktopIcon=&Desktop shortcut
 de.StartMenuIcon=Eintrag im &Startmenü
-en.StartMenuIcon=Entry in the &Start menu
+en.StartMenuIcon=&Start menu shortcut
 de.LaunchNow=Channel 8 jetzt starten
 en.LaunchNow=Start Channel 8 now
 de.StillRunning=Channel 8 läuft noch. Mach es bitte zu und klick dann auf "OK".

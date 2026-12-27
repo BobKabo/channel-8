@@ -34,7 +34,7 @@ internal static class Menus
 
         if (settings.VideoDeviceId is not null && devices.All(d => d.Id != settings.VideoDeviceId))
         {
-            yield return new MenuItem { Header = $"{settings.VideoDeviceName ?? T("Gewählte Karte", "Chosen card")} {T("(nicht angesteckt)", "(not plugged in)")}", IsChecked = true, IsEnabled = false };
+            yield return new MenuItem { Header = $"{settings.VideoDeviceName ?? T("Gewählte Karte", "Selected card")} {T("(nicht angesteckt)", "(not plugged in)")}", IsChecked = true, IsEnabled = false };
         }
 
         yield return Head(T("TON", "SOUND"));
@@ -59,7 +59,7 @@ internal static class Menus
     public static IEnumerable<MenuItem> AudioInputs(Session session)
     {
         var chosen = session.Settings.AudioInputId;
-        yield return Item("Audio_Match", T("Passend zum Bild", "Match the picture"), chosen is null, () => Choose(null));
+        yield return Item("Audio_Match", T("Passend zum Bild", "Same as picture"), chosen is null, () => Choose(null));
         yield return Item("Audio_None", T("Kein Ton", "No sound"), chosen is "", () => Choose(""));
         foreach (var (index, device) in session.Engine.AudioInputs.Index())
         {
@@ -100,7 +100,7 @@ internal static class Menus
     public static IEnumerable<MenuItem> FullscreenMonitors(Session session)
     {
         var chosen = session.Settings.FullscreenMonitor;
-        yield return Item("Monitor_Same", T("Wo das Fenster ist", "Where the window is"), chosen is null, () => Choose(null));
+        yield return Item("Monitor_Same", T("Wo das Fenster ist", "Same as window"), chosen is null, () => Choose(null));
         foreach (var (index, monitor) in Monitors.All().Index())
         {
             yield return Item($"Monitor_{index}", monitor.Label, chosen == monitor.Name, () => Choose(monitor.Name));

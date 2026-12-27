@@ -351,6 +351,12 @@ Abschnitt 'englisch' @('--demo') {
 Abschnitt 'englisch-kein-signal' @('--demo', '--zustand=NoSignal') {
     Pruefe (Warte { (Hole StateTitle).Current.Name -eq 'NO SIGNAL' } 5) "Startet auf Englisch: $((Hole StateTitle).Current.Name)"
     Start-Sleep -Milliseconds 500; Foto '12-englisch-kein-signal'
+    LeisteDruecke SettingsButton
+    Druecke CopyReportButton
+    Pruefe (Warte { (Hole CopyReportButton).Current.Name -eq 'Copied' } 2) 'Bericht kopiert, auf Englisch gemeldet'
+    Warte { (Hole CopyReportButton).Current.Name -eq 'Copy report' } 5 | Out-Null
+    Klicke LanguageGerman
+    Pruefe (Warte { (Hole StateTitle).Current.Name -eq 'KEIN SIGNAL' -and (Hole CopyReportButton).Current.Name -eq 'Bericht kopieren' } 3) 'Zurück auf Deutsch, auch die Störung'
 }
 
 # Kaputte Einstellungen dürfen den Start nicht verhindern

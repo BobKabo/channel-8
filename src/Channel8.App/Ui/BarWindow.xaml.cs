@@ -35,7 +35,7 @@ internal sealed partial class BarWindow : OverlayWindow
 
         HdrBadge.Visibility = running && status.HdrInput ? Visibility.Visible : Visibility.Collapsed;
         HdrBadge.ToolTip = status.HdrOutput ? T("HDR ist an", "HDR is on")
-            : T("Die Konsole schickt HDR, dein Monitor zeigt es ohne HDR", "The console sends HDR, your monitor shows it without HDR");
+            : T("Die Konsole schickt HDR, dein Monitor zeigt es ohne HDR", "The console is sending HDR, but your monitor is showing it without HDR");
         var hdrColor = status.HdrOutput ? "SignalBright" : "Muted";
         HdrText.SetResourceReference(TextBlock.ForegroundProperty, hdrColor);
         HdrBadge.SetResourceReference(Border.BorderBrushProperty, hdrColor);
@@ -51,9 +51,9 @@ internal sealed partial class BarWindow : OverlayWindow
         var updater = _main.Updater;
         UpdateButton.Visibility = updater.Available is null ? Visibility.Collapsed : Visibility.Visible;
         UpdateButton.IsEnabled = updater.Percent is null;
-        UpdateButton.Content = updater.Percent is { } percent ? $"{T("Lädt", "Loading")} {Labels.Percent(percent)}" : updater.Failed ? T("Nochmal versuchen", "Try again") : "Update";
-        UpdateButton.ToolTip = updater.Failed ? T("Das Update ging nicht. Ist das Internet da?", "The update did not work. Are you online?")
-            : T($"Version {updater.Available?.Version} ist da. Channel 8 startet dafür kurz neu.", $"Version {updater.Available?.Version} is available. Channel 8 will restart briefly.");
+        UpdateButton.Content = updater.Percent is { } percent ? $"{T("Lädt", "Downloading")} {Labels.Percent(percent)}" : updater.Failed ? T("Nochmal versuchen", "Try again") : "Update";
+        UpdateButton.ToolTip = updater.Failed ? T("Das Update ging nicht. Ist das Internet da?", "Update failed. Are you online?")
+            : T($"Version {updater.Available?.Version} ist da. Channel 8 startet dafür kurz neu.", $"Version {updater.Available?.Version} is available. Channel 8 will restart to install it.");
 
         FullscreenIcon.Data = Shape(_main.IsFullscreen ? "IconWindowed" : "IconFullscreen");
         SetLabel(FullscreenButton, _main.IsFullscreen ? T("Vollbild verlassen", "Exit fullscreen") : T("Vollbild", "Fullscreen"), "F11");

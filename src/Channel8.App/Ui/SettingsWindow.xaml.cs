@@ -31,13 +31,13 @@ internal sealed partial class SettingsWindow : OverlayWindow
             : engine.Status.Mode is { } current ? T("Automatisch", "Automatic") + $" ({Labels.ShortMode(current)})" : T("Automatisch", "Automatic"));
         SetChoice(AudioInputButton, T("Toneingang", "Sound input"), settings.AudioInputId switch
         {
-            null => engine.Status.AudioName is { } name ? $"{T("Passend", "Matching")} ({name})" : T("Passend zum Bild", "Match the picture"),
+            null => engine.Status.AudioName is { } name ? $"{T("Passend", "Auto")} ({name})" : T("Passend zum Bild", "Same as picture"),
             "" => T("Kein Ton", "No sound"),
             var id => NameOf(engine.AudioInputs, id),
         });
         SetChoice(AudioOutputButton, T("Tonausgabe", "Sound output"), settings.AudioOutputId is { } output ? NameOf(engine.AudioOutputs, output) : T("Windows-Standard", "Windows default"));
         SetChoice(MonitorButton, T("Monitor für das Vollbild", "Monitor for fullscreen"), settings.FullscreenMonitor is { } monitor
-            ? Monitors.All().Find(m => m.Name == monitor)?.Label ?? T("Nicht angeschlossen", "Not connected") : T("Wo das Fenster ist", "Where the window is"));
+            ? Monitors.All().Find(m => m.Name == monitor)?.Label ?? T("Nicht angeschlossen", "Not connected") : T("Wo das Fenster ist", "Same as window"));
 
         _refreshing = true;
         Check(settings.Hdr, HdrOff, HdrOn);
@@ -147,7 +147,7 @@ internal sealed partial class SettingsWindow : OverlayWindow
 
     private async void OnCopyReport(object sender, RoutedEventArgs e)
     {
-        CopyReportButton.Content = _main.CopyReport() ? T("Kopiert", "Copied") : T("Ging nicht, nochmal versuchen", "Did not work, try again");
+        CopyReportButton.Content = _main.CopyReport() ? T("Kopiert", "Copied") : T("Ging nicht, nochmal versuchen", "Copy failed, try again");
         await Task.Delay(TimeSpan.FromSeconds(2));
         TrExtension.Set(CopyReportButton, ContentProperty, "Bericht kopieren", "Copy report");
     }

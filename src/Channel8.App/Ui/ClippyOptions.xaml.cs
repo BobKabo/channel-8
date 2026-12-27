@@ -261,7 +261,7 @@ internal sealed partial class ClippyOptions : UserControl
         }
 
         ImportButton.MinWidth = ImportButton.ActualWidth; // sonst rutscht „Zurücksetzen“ unter die Maus
-        ImportButton.Content = look is null ? T("Ging nicht", "Did not work") : T("Übernommen", "Imported");
+        ImportButton.Content = look is null ? T("Ging nicht", "Import failed") : T("Übernommen", "Imported");
         await Task.Delay(TimeSpan.FromSeconds(2));
         TrExtension.Set(ImportButton, ContentProperty, "Aus Clippy übernehmen", "Import from Clippy");
     }

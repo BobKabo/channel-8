@@ -36,6 +36,7 @@ internal sealed partial class App : Application
         }
 
         var windows = CultureInfo.CurrentUICulture;
+        Translation.Current = Resolve(null, windows); // falls schon das Laden schiefgeht
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("de-DE");
         DispatcherUnhandledException += OnUnhandled;
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Log.Write($"Absturz: {a.ExceptionObject}");
@@ -102,7 +103,7 @@ internal sealed partial class App : Application
         }
 
         _crashed = true;
-        MessageBox.Show(T("Channel 8 muss leider schließen. Starte es einfach neu.\n\nWas passiert ist, steht hier:", "Channel 8 has to close. Just start it again.\n\nWhat happened is written here:") + $"\n{Log.FilePath}",
+        MessageBox.Show(T("Channel 8 muss leider schließen. Starte es einfach neu.\n\nWas passiert ist, steht hier:", "Sorry, Channel 8 has to close. Please start it again.\n\nDetails are in this file:") + $"\n{Log.FilePath}",
             "Channel 8", MessageBoxButton.OK, MessageBoxImage.Error);
         Shutdown(1);
     }

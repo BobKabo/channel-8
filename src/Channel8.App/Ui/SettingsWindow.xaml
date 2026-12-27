@@ -54,7 +54,7 @@
                 <RadioButton x:Name="BlackLimited" Content="{theme:Tr 'Begrenzt', 'Limited'}" Tag="{x:Static logic:BlackLevel.Limited}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackLimited" />
                 <RadioButton x:Name="BlackFull" Content="{theme:Tr 'Voll', 'Full'}" Tag="{x:Static logic:BlackLevel.Full}" Checked="OnBlackLevel" AutomationProperties.AutomationId="BlackFull" />
               </WrapPanel>
-              <TextBlock Style="{StaticResource Small}" Text="{theme:Tr 'Schwarz sieht grau aus: Begrenzt. Dunkles verschwindet: Voll.', 'Black looks gray: Limited. Dark details vanish: Full.'}" />
+              <TextBlock Style="{StaticResource Small}" Text="{theme:Tr 'Schwarz sieht grau aus: Begrenzt. Dunkles verschwindet: Voll.', 'If black looks gray, choose Limited. If dark details vanish, choose Full.'}" />
             </StackPanel>
           </Border>
 

@@ -64,7 +64,7 @@ public class TranslationTests : IDisposable
         var forgotten =
             from file in Directory.EnumerateFiles(Path.Combine(folder, "src", "Channel8.App", "Ui"), "*.xaml")
             from Match match in Regex.Matches(File.ReadAllText(file),
-                """(?<![\w.:])(?:AutomationProperties\.)?(?:Text|Content|ToolTip|Title|Caption|Name|HelpText)="([^"{]+)" """.TrimEnd())
+                """(?<![\w.:])(?:AutomationProperties\.)?(?:Text|Content|ToolTip|Title|Caption|Header|Name|HelpText)="([^"{]+)" """.TrimEnd())
             let text = match.Groups[1].Value
             where !Same.Contains(text)
             select $"{Path.GetFileName(file)}: {text}";

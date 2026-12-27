@@ -298,8 +298,8 @@ internal sealed partial class MainWindow : Window
     private void Begin()
     {
         _overlays = new(new(this), new(this, _session), new(this, _session),
-            new(this, "VolumeNote", T("Lautstärke", "Volume"), NotePlace.Bottom), new(this, "StatsNote", T("Messwerte", "Statistics"), NotePlace.BottomLeft, "StatsFont"),
-            new(this, "HintNote", T("Hinweis", "Hint"), NotePlace.Top), new(this, "ProtectedNote", T("Hinweis zum schwarzen Bild", "About the black picture"), NotePlace.Top));
+            new(this, "VolumeNote", "Lautstärke", "Volume", NotePlace.Bottom), new(this, "StatsNote", "Messwerte", "Statistics", NotePlace.BottomLeft, "StatsFont"),
+            new(this, "HintNote", "Hinweis", "Hint", NotePlace.Top), new(this, "ProtectedNote", "Hinweis zum schwarzen Bild", "About the black picture", NotePlace.Top));
         FocusPicture();
 
         Picture.SetPicture(_session.Settings.Scale, null);
@@ -391,7 +391,7 @@ internal sealed partial class MainWindow : Window
     }
 
     private void ShowVolume() => _overlays?.Volume.Open(
-        _session.Settings.Muted ? T("Ton stumm", "Sound muted") : $"{T("Ton", "Sound")} {Labels.Percent(_session.Settings.Volume)}", NoteArea(), TimeSpan.FromSeconds(1));
+        _session.Settings.Muted ? T("Ton stumm", "Sound muted") : $"{T("Ton", "Volume")} {Labels.Percent(_session.Settings.Volume)}", NoteArea(), TimeSpan.FromSeconds(1));
 
     private void ShowStats()
     {
@@ -399,8 +399,8 @@ internal sealed partial class MainWindow : Window
         _overlays?.Stats.Open(string.Create(Culture, $"""
             {T("Bilder von der Karte", "Frames from the card"),-20}  {s.FramesPerSecond:0.0} fps
             {T("Bilder gezeichnet", "Frames drawn"),-20}  {s.RenderFps:0.0} fps
-            {T("Zu spät", "Late"),-20}  {s.LaggedFrames}
-            {T("Bildabstand (99 %)", "Frame gap (99%)"),-20}  {s.FrameGapP99Ms:0.0} ms
+            {T("Zu spät", "Late frames"),-20}  {s.LaggedFrames}
+            {T("Bildabstand (99 %)", "Frame gap (P99)"),-20}  {s.FrameGapP99Ms:0.0} ms
             {T("Tonpuffer", "Sound buffer"),-20}  {s.AudioBufferMs:0} ms
             {T("Ton-Drift", "Sound drift"),-20}  {s.AudioDriftPpm:+0;-0;0} ppm
             {T("Tonaussetzer", "Sound dropouts"),-20}  {s.AudioDropouts}
@@ -577,7 +577,7 @@ internal sealed partial class MainWindow : Window
 
     private async void OnStateReport(object sender, RoutedEventArgs e)
     {
-        StateReportButton.Content = CopyReport() ? T("Kopiert", "Copied") : T("Ging nicht, nochmal versuchen", "Did not work, try again");
+        StateReportButton.Content = CopyReport() ? T("Kopiert", "Copied") : T("Ging nicht, nochmal versuchen", "Copy failed, try again");
         await Task.Delay(TimeSpan.FromSeconds(2));
         TrExtension.Set(StateReportButton, ContentProperty, "Bericht kopieren", "Copy report");
     }

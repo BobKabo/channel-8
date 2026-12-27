@@ -2,9 +2,9 @@
 
 [Deutsch](README.md)
 
-Shows picture and sound of a capture card in a window or in fullscreen, without OBS Studio. Made for the AVerMedia Live Gamer ULTRA S (GC553Pro) and the Switch 2 on Windows 11. Channel 8 cannot record or stream.
+Shows the picture and plays the sound from a capture card, in a window or fullscreen, without OBS Studio. Made for the AVerMedia Live Gamer ULTRA S (GC553Pro) and the Switch 2 on Windows 11. Channel 8 cannot record or stream.
 
-What has been tested and what has not is listed in [docs/abnahme.md](docs/abnahme.md) (German).
+eyt tried the first test version with their own card, and it worked. What has been tested and what has not is listed in [docs/abnahme.md](docs/abnahme.md) (German).
 
 ## Install
 

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Channel8.Logic.Ui;
+using Channel8.Theme;
 
 namespace Channel8.Ui;
 
@@ -19,12 +20,12 @@ internal sealed class NoteWindow : OverlayWindow
     private readonly DispatcherTimer _timer = new();
     private readonly NotePlace _place;
 
-    public NoteWindow(MainWindow main, string id, string name, NotePlace place, string font = "Font") : base(main)
+    public NoteWindow(MainWindow main, string id, string german, string english, NotePlace place, string font = "Font") : base(main)
     {
         _place = place;
         ClickThrough = true;
         Focusable = false;
-        Title = name;
+        TrExtension.Set(this, TitleProperty, german, english);
         AutomationProperties.SetAutomationId(this, id);
         AutomationProperties.SetAutomationId(_text, id + "Text");
         _text.SetResourceReference(TextBlock.FontFamilyProperty, font);
